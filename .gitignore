@@ -1,7 +1,10 @@
 Code.js
+ELetter.js
 appsscript.json
 .claspignore
 .clasp.json
 local-preview.js
+*.md
+*.MD
 node_modules/
 *.log

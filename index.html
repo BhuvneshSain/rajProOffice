@@ -1715,7 +1715,26 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
       else if(state.page === 'audit') content = auditPage();
       else if(state.page === 'settings') content = settingsPage();
 
-      $('#content').innerHTML = content;
+      const contentEl = $('#content');
+      contentEl.classList.toggle('eletter-mode', state.page === 'eletter');
+      contentEl.innerHTML = content;
+      if(state.page === 'eletter'){
+        const frame = $('#eletterFrame');
+        if(frame){
+          try{
+            const doc = frame.contentWindow && frame.contentWindow.document;
+            if(doc){
+              doc.open();
+              doc.write(ELETTER_SRCDOC);
+              doc.close();
+            } else {
+              frame.srcdoc = ELETTER_SRCDOC;
+            }
+          }catch(_){
+            frame.srcdoc = ELETTER_SRCDOC;
+          }
+        }
+      }
 
       if(['dispatch', 'inward', 'orders', 'staff', 'audit'].includes(state.page) && !isTableLoading(state.page)){
         applyLiveFilter();

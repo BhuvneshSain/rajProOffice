@@ -1,0 +1,7 @@
+Code.js
+appsscript.json
+.claspignore
+.clasp.json
+local-preview.js
+node_modules/
+*.log

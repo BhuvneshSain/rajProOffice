@@ -1,0 +1,3214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ProgOffice 2.0</title>
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('progoffice_theme');
+        var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+:root{
+  --primary:#4285F4;
+  --primary-hover:#3367D6;
+  --primary-soft:rgba(66,133,244,.12);
+  --secondary:#EA4335;
+  --warning:#FBBC05;
+  --success:#34A853;
+  --cyan:#00BCD4;
+
+  --bg:#F8F9FA;
+  --surface:#FFFFFF;
+  --surface-alt:#F1F3F4;
+  --ink:#202124;
+  --ink-strong:#3C4043;
+  --muted:#5F6368;
+  --line:#DADCE0;
+  --row-line:#E8EAED;
+
+  --topbar-bg:rgba(255,255,255,.92);
+  --input-border:#DADCE0;
+  --input-hover:#9AA0A6;
+  --skeleton-base:#E8EAED;
+  --skeleton-sheen:#F8F9FA;
+  --shadow-card:0 2px 12px rgba(60,64,67,.06);
+  --shadow-lift:0 6px 20px rgba(60,64,67,.12);
+
+  --radius-sm:8px;
+  --radius-md:16px;
+  --radius-lg:24px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+:root[data-theme="dark"]{
+  --primary:#8AB4F8;
+  --primary-hover:#669DF6;
+  --primary-soft:rgba(138,180,248,.16);
+  --secondary:#F28B82;
+  --warning:#FDD663;
+  --success:#81C995;
+  --cyan:#4DD0E1;
+
+  --bg:#181A1F;
+  --surface:#202124;
+  --surface-alt:#292B30;
+  --ink:#E8EAED;
+  --ink-strong:#BDC1C6;
+  --muted:#9AA0A6;
+  --line:#3C4043;
+  --row-line:#2D2F34;
+
+  --topbar-bg:rgba(32,33,36,.92);
+  --input-border:#3C4043;
+  --input-hover:#5F6368;
+  --skeleton-base:#292B30;
+  --skeleton-sheen:#35373D;
+  --shadow-card:0 2px 12px rgba(15,17,21,.32);
+  --shadow-lift:0 8px 24px rgba(15,17,21,.44);
+  color-scheme:dark;
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+html, body{ width:100%; min-width:0; margin:0; overflow-x:hidden; }
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Roboto",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .22s var(--ease), color .22s var(--ease);
+}
+button, input, select, textarea{ font:inherit; }
+button{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+img, video, iframe{ max-width:100%; }
+
+/* Layout & Material Surface Sidebar */
+.app{ min-height:100dvh; display:flex; }
+.sidebar{
+  width:256px;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:100;
+  padding:20px 14px 16px;
+  background:var(--surface);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  transition:transform .28s var(--ease), background-color .22s var(--ease);
+}
+.brand{
+  padding:4px 10px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  border-bottom:1px solid var(--row-line);
+}
+.brand-mark{
+  width:38px;
+  height:38px;
+  flex:0 0 auto;
+  border-radius:var(--radius-sm);
+  display:grid;
+  place-items:center;
+  color:#FFFFFF;
+  background:linear-gradient(135deg,#4285F4 0%,#00BCD4 100%);
+  box-shadow:0 4px 12px rgba(66,133,244,.25);
+}
+.brand small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  margin-top:1px;
+  letter-spacing:.02em;
+}
+.nav{ display:grid; gap:4px; margin-top:16px; }
+.nav button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:10px 12px;
+  border-radius:var(--radius-sm);
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:500;
+  font-size:14px;
+  position:relative;
+  transition:background-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+.nav-icon{ flex:0 0 auto; opacity:.85; }
+.nav button:hover{ background:var(--surface-alt); color:var(--ink); }
+.nav button.active{
+  color:var(--primary);
+  background:var(--primary-soft);
+  font-weight:600;
+}
+.nav button.active .nav-icon{ opacity:1; color:var(--primary); }
+.nav button.active:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:7px;
+  bottom:7px;
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--primary);
+}
+.sidebar-status{
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  padding:14px 10px 2px;
+  border-top:1px solid var(--row-line);
+}
+.status-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--success);
+  flex:0 0 auto;
+}
+
+/* Main & Sticky Topbar */
+.main{ margin-left:256px; width:calc(100% - 256px); min-height:100dvh; }
+.topbar{
+  height:64px;
+  padding:0 24px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--topbar-bg);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-left{ min-width:0; display:flex; align-items:center; gap:10px; }
+.topbar-actions{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.topbar h1{
+  margin:0;
+  min-width:0;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.content{
+  max-width:1280px;
+  margin:auto;
+  padding:24px 24px 48px;
+  animation:fadePage .2s var(--ease);
+}
+@keyframes fadePage{ from{ opacity:0; } to{ opacity:1; } }
+
+.page-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:20px;
+}
+.page-head h2{
+  font-size:2rem;
+  line-height:1.15;
+  margin:0;
+  font-weight:700;
+  letter-spacing:-.025em;
+}
+.page-head p{ margin:4px 0 0; color:var(--muted); font-size:0.875rem; font-weight:500; }
+
+/* Buttons */
+.btn{
+  min-height:40px;
+  padding:10px 16px;
+  border-radius:var(--radius-sm);
+  border:1.5px solid var(--input-border);
+  background:var(--surface);
+  color:var(--primary);
+  font-weight:600;
+  font-size:0.875rem;
+  transition:background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease);
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.btn:hover{ background:var(--primary-soft); border-color:var(--primary); }
+.btn:active{ transform:translateY(-1px); }
+.btn.primary{
+  border-color:var(--primary);
+  background:var(--primary);
+  color:#FFFFFF;
+  padding:10px 18px;
+}
+:root[data-theme="dark"] .btn.primary{ color:#202124; }
+.btn.primary:hover{
+  background:var(--primary-hover);
+  border-color:var(--primary-hover);
+  box-shadow:0 4px 12px rgba(66,133,244,.28);
+}
+.btn.danger{ color:var(--secondary); border-color:rgba(234,67,53,.35); }
+.btn.danger:hover{ background:rgba(234,67,53,.1); border-color:var(--secondary); }
+.btn.small{ min-height:32px; padding:6px 11px; border-radius:var(--radius-sm); font-size:12px; }
+.theme-toggle{ color:var(--ink-strong); border-color:var(--line); }
+.theme-toggle:hover{ color:var(--ink); background:var(--surface-alt); border-color:var(--input-hover); }
+
+/* Cards & Panels */
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-card);
+  transition:box-shadow .2s var(--ease), border-color .2s var(--ease);
+}
+.panel{ padding:24px; }
+.panel-head-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.panel-head-row h3{ margin:0; font-size:1.125rem; font-weight:700; letter-spacing:-.01em; }
+.panel-head-row p{ margin:3px 0 0; color:var(--muted); font-size:0.875rem; }
+
+/* Stat Grid with 80ms Staggered Entry */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:16px;
+  margin-bottom:20px;
+}
+.stat{
+  min-height:112px;
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+  border-top:3px solid var(--dot, var(--primary));
+  animation:riseIn .42s var(--ease) both;
+}
+.stat:nth-child(2){ animation-delay:80ms; }
+.stat:nth-child(3){ animation-delay:160ms; }
+.stat:nth-child(4){ animation-delay:240ms; }
+.stat:nth-child(5){ animation-delay:320ms; }
+@keyframes riseIn{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+.stat:hover{ box-shadow:var(--shadow-lift); }
+.stat-label{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.stat-value{
+  margin-top:12px;
+  font-family:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:1.75rem;
+  font-weight:700;
+  letter-spacing:-.03em;
+  color:var(--ink);
+}
+.stat:nth-child(1){ --dot:var(--primary); }
+.stat:nth-child(2){ --dot:var(--success); }
+.stat:nth-child(3){ --dot:var(--cyan); }
+.stat:nth-child(4){ --dot:var(--warning); }
+.stat:nth-child(5){ --dot:var(--secondary); }
+
+/* Split-Screen Material AI Hero */
+.dashboard-hero{
+  display:grid;
+  grid-template-columns:1.4fr .85fr;
+  align-items:center;
+  gap:24px;
+  position:relative;
+  overflow:hidden;
+  color:#FFFFFF;
+  padding:28px 32px;
+  border-radius:var(--radius-md);
+  margin-bottom:20px;
+  background:linear-gradient(135deg,#2B59C3 0%,#4285F4 52%,#00BCD4 100%);
+  box-shadow:0 12px 32px rgba(66,133,244,.22);
+  animation:riseIn .42s var(--ease) both;
+}
+.dashboard-hero:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px);
+  background-size:22px 22px;
+  pointer-events:none;
+}
+.hero-content{ position:relative; z-index:2; }
+.hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,.16);
+  padding:4px 10px;
+  border-radius:999px;
+  color:#FFFFFF;
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.hero-eyebrow:before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#34A853;
+  box-shadow:0 0 0 2px rgba(255,255,255,.45);
+}
+.hero-title{
+  font-size:clamp(1.75rem, 3vw, 2.5rem);
+  line-height:1.15;
+  letter-spacing:-.025em;
+  margin:14px 0 8px;
+  font-weight:700;
+}
+.hero-sub{ color:rgba(255,255,255,.9); font-size:0.9375rem; margin:0 0 20px; max-width:58ch; }
+.hero-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.hero-actions .btn{
+  border-color:rgba(255,255,255,.4);
+  background:rgba(255,255,255,.14);
+  color:#FFFFFF;
+}
+.hero-actions .btn:hover{ background:rgba(255,255,255,.24); border-color:#FFFFFF; }
+.hero-actions .btn.primary{
+  background:#FFFFFF;
+  color:#1A73E8;
+  border-color:#FFFFFF;
+}
+.hero-actions .btn.primary:hover{ background:#F8F9FA; box-shadow:0 6px 16px rgba(32,33,36,.18); }
+
+.hero-visual{
+  position:relative;
+  z-index:2;
+  background:rgba(32,33,36,.24);
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(10px);
+  border-radius:var(--radius-md);
+  padding:20px;
+  display:grid;
+  gap:14px;
+}
+.hero-clock{
+  font-family:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+.clock-label{ display:block; font-size:10px; letter-spacing:.08em; color:rgba(255,255,255,.78); }
+.hero-clock strong{ display:block; font-size:1.75rem; letter-spacing:-.02em; margin-top:4px; }
+.clock-date{ display:block; font-size:12px; color:rgba(255,255,255,.85); margin-top:2px; }
+.hero-metrics-mini{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.18);
+}
+.hero-metrics-mini > div{
+  background:rgba(255,255,255,.1);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+}
+.hero-metrics-mini span{ display:block; font-size:11px; color:rgba(255,255,255,.8); }
+.hero-metrics-mini b{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:1.25rem;
+}
+
+/* Asymmetric Bento */
+.bento{ display:grid; grid-template-columns:1.35fr .85fr; gap:16px; }
+.activity-list{ display:grid; gap:8px; margin-top:16px; }
+.activity{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--surface-alt);
+  transition:background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.activity-btn{
+  width:100%;
+  text-align:left;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+}
+.activity-btn:hover{
+  background:var(--surface);
+  border-color:var(--primary);
+  box-shadow:var(--shadow-card);
+}
+.activity-dot{
+  width:32px;
+  height:32px;
+  flex:0 0 auto;
+  border-radius:var(--radius-sm);
+  background:var(--primary-soft);
+  color:var(--primary);
+  display:grid;
+  place-items:center;
+}
+.activity-main{ flex:1; min-width:0; }
+.activity-main strong{
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.activity-main span{ display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+.activity-time{
+  flex:0 0 auto;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  color:var(--muted);
+  font-size:12px;
+}
+.quick-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.quick{
+  border:1px solid var(--line);
+  background:var(--surface-alt);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  text-align:left;
+  transition:background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.quick:hover{
+  background:var(--surface);
+  border-color:var(--primary);
+  box-shadow:var(--shadow-lift);
+  transform:translateY(-2px);
+}
+.quick .q-icon{
+  width:34px;
+  height:34px;
+  border-radius:var(--radius-sm);
+  background:var(--primary-soft);
+  color:var(--primary);
+  display:grid;
+  place-items:center;
+  margin-bottom:12px;
+}
+.quick strong{ font-size:14px; color:var(--ink); }
+.quick span{ display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+
+/* Toolbar, Search, Filter Pills, Forms */
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.toolbar-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 0 auto;
+}
+.search{ flex:1; min-width:240px; position:relative; }
+.search .input{ padding-right:38px; }
+.search-clear{
+  position:absolute;
+  right:6px;
+  top:50%;
+  transform:translateY(-50%);
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  width:28px;
+  height:28px;
+  border-radius:6px;
+  display:grid;
+  place-items:center;
+}
+.search-clear:hover{ background:var(--row-line); color:var(--ink); }
+
+.filter-bar{
+  display:grid;
+  gap:10px;
+  margin-bottom:12px;
+}
+.filter-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.filter-label{
+  flex:0 0 auto;
+  min-width:52px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.filter-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  min-width:0;
+  flex:1;
+}
+.filter-pill{
+  border:1px solid var(--line);
+  background:var(--surface-alt);
+  color:var(--muted);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.25;
+  white-space:nowrap;
+  transition:background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+}
+.filter-pill:hover{
+  background:var(--surface);
+  border-color:var(--input-hover);
+  color:var(--ink);
+}
+.filter-pill.active{
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#FFFFFF;
+  font-weight:600;
+}
+:root[data-theme="dark"] .filter-pill.active{ color:#202124; }
+.filter-clear-link{
+  border:0;
+  background:transparent;
+  color:var(--primary);
+  font-size:12px;
+  font-weight:600;
+  padding:0;
+}
+.filter-clear-link:hover{ text-decoration:underline; }
+.search-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:20px;
+  margin-top:-2px;
+  margin-bottom:12px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+}
+
+.input, .select, .textarea{
+  width:100%;
+  min-height:40px;
+  padding:8px 12px;
+  border:1px solid var(--input-border);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:var(--radius-sm);
+  outline:none;
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.input::placeholder{ color:var(--muted); opacity:.8; }
+.input:hover, .select:hover, .textarea:hover{ border-color:var(--input-hover); }
+.input:focus, .select:focus, .textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px var(--primary-soft);
+}
+.textarea{ min-height:96px; resize:vertical; }
+.form-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.form-grid > *{ min-width:0; }
+.full{ grid-column:1/-1; }
+label{
+  display:block;
+  font-size:0.875rem;
+  font-weight:500;
+  color:var(--ink);
+  margin-bottom:6px;
+  overflow-wrap:anywhere;
+}
+.required{ color:var(--secondary); }
+
+/* Tables */
+.table-wrap{ overflow:auto; border:1px solid var(--line); border-radius:var(--radius-sm); -webkit-overflow-scrolling:touch; }
+.table{ width:100%; border-collapse:separate; border-spacing:0; }
+.table th{
+  background:var(--surface-alt);
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  text-align:left;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+.table td{
+  padding:12px 14px;
+  border-bottom:1px solid var(--row-line);
+  vertical-align:middle;
+  background:var(--surface);
+  font-size:14px;
+}
+.table tbody tr:hover td{ background:var(--surface-alt); }
+.table tbody tr:last-child td{ border-bottom:0; }
+.action-cell{ white-space:nowrap; }
+.action-cell .btn + .btn{ margin-left:4px; }
+
+/* Skeleton Shimmer Placeholders */
+.skeleton{
+  display:inline-block;
+  border-radius:6px;
+  background:linear-gradient(90deg,var(--skeleton-base) 25%,var(--skeleton-sheen) 50%,var(--skeleton-base) 75%);
+  background-size:200% 100%;
+  animation:skeletonShimmer 1.3s ease-in-out infinite;
+}
+@keyframes skeletonShimmer{
+  0%{ background-position:200% 0; }
+  100%{ background-position:-200% 0; }
+}
+.skeleton-th{ width:64px; height:10px; display:block; }
+.skeleton-cell{ height:14px; max-width:100%; }
+.skeleton-line{ display:block; height:12px; }
+.skeleton-pill{ width:64px; height:20px; border-radius:999px; }
+.skeleton-row:hover td{ background:var(--surface); }
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--primary-soft);
+  color:var(--primary);
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+}
+.badge.green{ background:rgba(52,168,83,.14); color:var(--success); }
+.badge.gray{ background:var(--surface-alt); color:var(--muted); }
+.badge.amber{ background:rgba(251,188,5,.18); color:#B06000; }
+.badge.red{ background:rgba(234,67,53,.14); color:var(--secondary); }
+:root[data-theme="dark"] .badge.amber{ color:var(--warning); }
+
+.mono-id{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:12px;
+  color:var(--muted);
+  word-break:break-all;
+}
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:48px 24px;
+  font-size:0.9375rem;
+  display:grid;
+  place-items:center;
+  gap:10px;
+}
+.empty-icon{
+  width:56px;
+  height:56px;
+  border-radius:var(--radius-md);
+  background:var(--primary-soft);
+  color:var(--primary);
+  display:grid;
+  place-items:center;
+}
+.empty p{ margin:0; }
+.small-empty{ padding:24px!important; }
+
+/* Modals (z-index 300) */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(32,33,36,.48);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:300;
+  animation:fadePage .18s ease;
+  overflow:hidden;
+}
+.modal-preview{ z-index:310; }
+.modal-card{
+  background:var(--surface);
+  width:min(800px,calc(100vw - 36px));
+  max-width:800px;
+  max-height:calc(100dvh - 36px);
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+  box-shadow:0 24px 64px rgba(32,33,36,.24);
+  animation:modalIn .25s var(--ease);
+}
+@keyframes modalIn{ from{ opacity:0; transform:translateY(12px) scale(.98); } to{ opacity:1; transform:none; } }
+.modal-head{
+  flex:0 0 auto;
+  padding:16px 22px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:var(--surface);
+  z-index:2;
+}
+.modal-head h3{
+  margin:0;
+  font-size:1.125rem;
+  font-weight:700;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.modal-body{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  padding:22px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+}
+.modal-body > *, .modal-body .form-grid > *{ min-width:0; }
+.modal-foot{
+  flex:0 0 auto;
+  padding:14px 22px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  background:var(--surface-alt);
+  z-index:2;
+}
+.modal-foot .btn{ flex:0 0 auto; }
+.icon-btn{
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  width:34px;
+  height:34px;
+  color:var(--muted);
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+}
+.icon-btn:hover{ background:var(--surface-alt); color:var(--ink); }
+
+/* Checklists & Upload */
+.check-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:4px;
+  max-height:280px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  border:1px solid var(--input-border);
+  border-radius:var(--radius-sm);
+  padding:6px;
+  background:var(--surface-alt);
+  -webkit-overflow-scrolling:touch;
+}
+.check-item{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid transparent;
+  border-radius:6px;
+  cursor:pointer;
+  margin:0;
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.4;
+  font-weight:500;
+}
+.check-item:hover{ background:var(--surface); border-color:var(--line); }
+.check-item input{ flex:0 0 auto; margin-top:3px; accent-color:var(--primary); }
+.check-item span{ min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+.hint{ display:block; margin-top:5px; color:var(--muted); font-size:12px; line-height:1.4; }
+.check-tools{ display:grid; gap:6px; margin:6px 0 8px; }
+.check-tool-actions{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.check-count{ font-size:12px; color:var(--muted); margin-left:auto; }
+.check-hidden{ display:none!important; }
+.checklist-search{ width:100%; }
+
+.file-box{
+  border:1.5px dashed var(--input-hover);
+  border-radius:var(--radius-sm);
+  padding:22px;
+  text-align:center;
+  background:var(--surface-alt);
+  transition:border-color .2s var(--ease), background-color .2s var(--ease);
+  min-width:0;
+  overflow:hidden;
+}
+.file-box:hover, .file-box.dragover{
+  border-color:var(--primary);
+  background:var(--primary-soft);
+}
+.file-box-icon{ display:inline-grid; place-items:center; color:var(--primary); margin-bottom:8px; }
+.file-box strong{ display:block; font-size:14px; color:var(--ink); }
+.file-box-hint{ display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+.file-box input{ display:block; margin:12px auto 0; max-width:100%; font-size:13px; }
+.file-list{ display:grid; gap:6px; margin-top:10px; min-width:0; }
+.file-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:8px 12px;
+  background:var(--surface);
+}
+.existing-documents .file-list{ margin-top:4px; }
+.existing-file{ flex-wrap:wrap; background:var(--surface-alt); }
+.file-meta{ display:block; color:var(--muted); margin-top:2px; font-size:12px; font-weight:400; }
+.existing-file-actions{ display:flex; gap:6px; flex-wrap:wrap; flex:0 0 auto; }
+.file-name{
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  line-height:1.4;
+  font-size:13px;
+}
+.file-remove{
+  border:0;
+  background:var(--row-line);
+  color:var(--muted);
+  border-radius:6px;
+  width:28px;
+  height:28px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+}
+.file-remove:hover{ background:rgba(234,67,53,.14); color:var(--secondary); }
+
+.employee-list{
+  border:1px solid var(--input-border);
+  border-radius:var(--radius-sm);
+  max-height:240px;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.employee{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid var(--row-line);
+  margin:0;
+  cursor:pointer;
+}
+.employee:hover{ background:var(--surface-alt); }
+.employee:last-child{ border-bottom:0; }
+.employee small{ display:block; color:var(--muted); margin-top:2px; font-weight:400; }
+.radio-row{ display:flex; gap:20px; }
+.radio-row label{ display:flex; align-items:center; gap:6px; font-weight:500; color:var(--ink); margin:0; cursor:pointer; }
+input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
+
+/* Settings */
+.settings-stack{ display:grid; grid-template-columns:1fr; gap:16px; }
+.settings-actions{ display:flex; align-items:center; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+.unsaved-indicator, .saved-indicator{ font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; }
+.unsaved-indicator{ background:rgba(251,188,5,.18); color:#B06000; }
+.saved-indicator{ background:rgba(52,168,83,.14); color:var(--success); }
+:root[data-theme="dark"] .unsaved-indicator{ color:var(--warning); }
+.chip-remove{ border:0; background:none; color:inherit; cursor:pointer; display:inline-grid; place-items:center; padding:2px; }
+
+/* AI Shimmer Loading & Toast (z-index 400 / 500) */
+.loading{
+  position:fixed;
+  inset:0;
+  background:rgba(248,249,250,.76);
+  backdrop-filter:blur(4px);
+  display:grid;
+  place-items:center;
+  z-index:400;
+}
+:root[data-theme="dark"] .loading{
+  background:rgba(24,26,31,.76);
+}
+.loading-box{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:16px 22px;
+  min-width:200px;
+  box-shadow:var(--shadow-lift);
+  display:grid;
+  gap:10px;
+  font-size:13px;
+  font-weight:500;
+  color:var(--muted);
+  text-align:center;
+}
+.loading-shimmer{
+  height:6px;
+  width:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--primary-soft) 0%,var(--primary) 50%,var(--cyan) 100%);
+  background-size:200% 100%;
+  animation:skeletonShimmer 1.2s ease-in-out infinite;
+}
+
+.toast{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  background:var(--ink-strong);
+  color:#FFFFFF;
+  padding:12px 18px;
+  border-radius:var(--radius-sm);
+  z-index:500;
+  max-width:380px;
+  font-size:14px;
+  font-weight:500;
+  box-shadow:var(--shadow-lift);
+  animation:riseIn .24s var(--ease);
+}
+:root[data-theme="dark"] .toast{
+  background:#292B30;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+.toast.error{ background:var(--secondary); color:#FFFFFF; }
+.hidden{ display:none!important; }
+.search-hidden{ display:none!important; }
+
+/* Mobile Cards */
+.mobile-register, .staff-mobile{ display:none; }
+.register-card, .staff-card{
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  padding:16px;
+  box-shadow:var(--shadow-card);
+}
+.register-card + .register-card, .staff-card + .staff-card{ margin-top:10px; }
+.register-card-top, .register-card-foot, .register-card-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.register-card-date{ font-size:12px; color:var(--muted); white-space:nowrap; font-family:"JetBrains Mono",ui-monospace,monospace; }
+.register-card-title{ display:block; margin-top:8px; font-size:15px; line-height:1.3; }
+.register-card-subject{ margin-top:4px; font-size:14px; line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+.register-card-meta{
+  align-items:flex-start;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--row-line);
+  color:var(--muted);
+  font-size:12px;
+}
+.register-card-meta span{ min-width:0; overflow-wrap:anywhere; }
+.register-card-meta span:first-child{ font-weight:600; color:var(--ink); }
+.register-card-foot{ margin-top:12px; align-items:flex-end; color:var(--muted); font-size:12px; }
+.card-actions{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+
+.staff-card-head{ display:flex; align-items:center; gap:10px; }
+.staff-avatar{
+  width:40px;
+  height:40px;
+  min-width:40px;
+  border-radius:var(--radius-sm);
+  display:grid;
+  place-items:center;
+  background:var(--primary-soft);
+  color:var(--primary);
+  font-weight:700;
+  font-size:13px;
+}
+.staff-name{ font-size:15px; font-weight:700; color:var(--ink); }
+.staff-designation{ margin-top:2px; color:var(--muted); font-size:13px; }
+.staff-details{
+  display:grid;
+  gap:6px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--row-line);
+}
+.staff-detail{ display:flex; justify-content:space-between; gap:12px; font-size:13px; }
+.staff-detail span:first-child{ color:var(--muted); }
+.staff-detail span:last-child{ text-align:right; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+
+.activity-links{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+
+.mobile-menu-btn{
+  display:none;
+  width:38px;
+  height:38px;
+  padding:0!important;
+  min-height:38px!important;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--radius-sm)!important;
+}
+.mobile-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:rgba(32,33,36,.48);
+  backdrop-filter:blur(2px);
+}
+.mobile-overlay.show{ display:block; }
+.mobile-bottom-nav{ display:none; }
+
+@media(max-width:1100px){
+  .sidebar{ width:220px; }
+  .main{ margin-left:220px; width:calc(100% - 220px); }
+  .stats{ grid-template-columns:repeat(2,1fr); }
+  .stat:nth-child(5){ grid-column:1 / -1; }
+  .dashboard-hero{ grid-template-columns:1fr; }
+  .bento{ grid-template-columns:1fr; }
+}
+@media(max-width:768px){
+  body{ padding-bottom:78px; overscroll-behavior-y:none; }
+  .sidebar{
+    width:min(280px,86vw)!important;
+    transform:translateX(-105%)!important;
+    box-shadow:16px 0 48px rgba(32,33,36,.28);
+    z-index:250;
+  }
+  .sidebar.open{ transform:translateX(0)!important; }
+  .main{ width:100%!important; margin-left:0!important; }
+  .topbar{ height:58px!important; padding:0 14px!important; }
+  .topbar h1{ font-size:15px!important; }
+  .theme-toggle .theme-label{ display:none; }
+  .theme-toggle{ min-width:38px; padding:8px 10px; }
+  .mobile-menu-btn{ display:flex!important; }
+  .content{ padding:16px 14px 28px!important; }
+  .page-head{ flex-wrap:wrap; }
+  .page-head h2{ font-size:1.5rem!important; }
+  .dashboard-hero{ padding:22px 18px!important; }
+  .hero-actions{ display:grid!important; grid-template-columns:1fr 1fr!important; gap:8px!important; }
+  .hero-actions .btn:last-child{ grid-column:1/-1; }
+  .form-grid{ grid-template-columns:1fr; }
+  .full{ grid-column:auto; }
+  .stats{ grid-template-columns:1fr 1fr!important; gap:10px!important; }
+  .stat{ min-height:94px!important; padding:14px!important; }
+  .stat:nth-child(5){ grid-column:1 / -1; }
+  .stat-value{ font-size:1.5rem!important; margin-top:8px!important; }
+  .panel{ padding:16px!important; }
+  .search{ min-width:100%!important; }
+  .toolbar-actions{ width:100%; }
+  .toolbar-actions .btn{ flex:1; }
+  .filter-group{ flex-direction:column; align-items:flex-start; gap:5px; }
+  .filter-pills{ width:100%; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .search-meta{ margin-top:0; }
+  .desktop-register, .staff-table-wrap{ display:none!important; }
+  .mobile-register, .staff-mobile{ display:block; }
+  .activity-links{ width:100%; justify-content:flex-start; }
+  .activity-links .btn{ flex:1; }
+  .check-tool-actions{ width:100%; }
+  .check-tool-actions .btn{ flex:1; min-height:36px; }
+  .check-count{ margin-left:0; }
+  .settings-actions{ justify-content:flex-start; }
+  .settings-actions .btn{ flex:1; }
+  .modal{ align-items:flex-end!important; padding:0!important; }
+  .modal-card{
+    width:100%!important;
+    max-width:none!important;
+    max-height:92dvh!important;
+    border-radius:16px 16px 0 0!important;
+  }
+  .modal-foot{ padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important; }
+  .modal-foot .btn{ flex:1; min-height:42px!important; }
+  .toast{ left:12px!important; right:12px!important; bottom:84px!important; max-width:none!important; text-align:center; }
+  .mobile-bottom-nav{
+    display:grid!important;
+    grid-template-columns:repeat(5,1fr);
+    position:fixed;
+    left:8px;
+    right:8px;
+    bottom:8px;
+    height:60px;
+    z-index:100;
+    padding:4px;
+    border-radius:var(--radius-md);
+    background:var(--surface);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-lift);
+    backdrop-filter:blur(12px);
+  }
+  .mobile-bottom-nav button{
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    border-radius:var(--radius-sm);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    font-size:11px;
+    font-weight:500;
+  }
+  .mobile-bottom-nav button.active{ color:var(--primary); background:var(--primary-soft); font-weight:600; }
+}
+@media(min-width:769px){ .mobile-bottom-nav{ display:none!important; } }
+@media(prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+
+@media print{
+  body{ background:#FFFFFF!important; color:#202124!important; padding:0!important; }
+  .sidebar, .topbar, .mobile-bottom-nav, .mobile-overlay,
+  .toolbar, .filter-bar, .search-meta, .page-head .btn,
+  .action-cell,
+  .toast, .loading, .modal{ display:none!important; }
+  .main{ margin-left:0!important; width:100%!important; }
+  .content{ max-width:none!important; padding:0!important; }
+  .card, .panel{ border:0!important; box-shadow:none!important; padding:0!important; }
+  .desktop-register{ display:block!important; overflow:visible!important; border:0!important; }
+  .mobile-register{ display:none!important; }
+  .table th, .table td{
+    border:1px solid #DADCE0!important;
+    padding:6px 8px!important;
+    font-size:11px!important;
+    background:#FFFFFF!important;
+    color:#202124!important;
+  }
+}
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading hidden">
+  <div class="loading-box" role="status" aria-live="polite">
+    <div class="loading-shimmer" aria-hidden="true"></div>
+    <span>Working…</span>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="mobileOverlay" class="mobile-overlay" onclick="App.closeMobileMenu()"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+      </div>
+      <div class="brand-text">ProgOffice <small>Office Register 2.0</small></div>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <button data-page="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button data-page="dispatch">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        <span>Dispatch</span>
+      </button>
+      <button data-page="inward">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>
+        <span>Inward</span>
+      </button>
+      <button data-page="orders">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Orders</span>
+      </button>
+      <button data-page="staff">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Staff</span>
+      </button>
+      <button data-page="audit">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>Audit Log</span>
+      </button>
+      <button data-page="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+    <div class="sidebar-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>System online · Google Sheets</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="btn small mobile-menu-btn" onclick="App.toggleMobileMenu()" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn theme-toggle" type="button" onclick="App.toggleTheme()" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode"></button>
+        <button class="btn" onclick="App.refresh()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+    <section id="content" class="content"></section>
+  </main>
+</div>
+
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+  <button data-mobile-page="dashboard" onclick="App.go('dashboard')">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button data-mobile-page="dispatch" onclick="App.go('dispatch')">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+    <span>Dispatch</span>
+  </button>
+  <button data-mobile-page="inward" onclick="App.go('inward')">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>
+    <span>Inward</span>
+  </button>
+  <button data-mobile-page="staff" onclick="App.go('staff')">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    <span>Staff</span>
+  </button>
+  <button data-mobile-page="settings" onclick="App.go('settings')">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  const ICONS = {
+    arrowUpRight: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>',
+    arrowDownLeft: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    paperclip: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+    fileText: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    printer: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    inboxEmpty: '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  };
+
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  };
+
+  const shiftDays = days => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  };
+
+  const lastMonthPrefix = () => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - 1);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  };
+
+  const fmtDate = value => {
+    if(!value) return '—';
+    const p = String(value).slice(0,10).split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : value;
+  };
+
+  const fmtDateTime = value => {
+    if(!value) return '—';
+    const s = String(value).trim();
+    const p = s.slice(0,10).split('-');
+    const timePart = s.length > 10 ? s.slice(11,19) : '';
+    if(p.length === 3) return `${p[2]}/${p[1]}/${p[0]}${timePart ? ' ' + timePart : ''}`;
+    return s;
+  };
+
+  const fileSize = bytes => {
+    bytes = Number(bytes || 0);
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  };
+
+  const initials = name => {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if(!parts.length) return '?';
+    if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  };
+
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzc3W2kRqO24Tm1resqueiKTEnWu03geQjfQhq0N1BPFUYgZlxxFM3om_zUcJa78OkUxw/exec';
+
+  function server(fn,...args){
+    return new Promise((resolve,reject)=>{
+      let settled = false;
+      const timer = setTimeout(() => {
+        if(settled) return;
+        settled = true;
+        reject(new Error('Server request timed out: ' + fn));
+      },60000);
+
+      if(window.google && window.google.script && window.google.script.run){
+        google.script.run
+          .withSuccessHandler(value => {
+            if(settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(value);
+          })
+          .withFailureHandler(error => {
+            if(settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error(error?.message || error || 'Server error'));
+          })
+          [fn](...args);
+        return;
+      }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ apiCall: true, fn, args })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if(data && data.ok) resolve(data.result);
+          else reject(new Error(data?.error || 'Server error'));
+        })
+        .catch(error => {
+          if(settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error(error?.message || error || 'Network error'));
+        });
+    });
+  }
+
+  function setLoading(value){
+    $('#loading')?.classList.toggle('hidden',!value);
+  }
+
+  function toast(message,error=false){
+    const element = $('#toast');
+    if(!element) return;
+    element.textContent = message;
+    element.className = 'toast' + (error ? ' error' : '');
+    clearTimeout(window.__toast);
+    window.__toast = setTimeout(() => element.classList.add('hidden'), 3500);
+  }
+
+  function updateThemeButton(){
+    const btn = $('#themeToggleBtn');
+    if(!btn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.innerHTML = isDark
+      ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-label">Light</span>'
+      : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-label">Dark</span>';
+  }
+
+  function skeletonTableHtml(widths, rowCount = 6){
+    const rows = Array.from({length: rowCount}, (_, rowIndex) => `
+      <tr class="skeleton-row" aria-hidden="true">
+        ${widths.map((w, colIndex) => `
+          <td><span class="skeleton skeleton-cell" style="width:${w};animation-delay:${((rowIndex * 40) + (colIndex * 25)) % 240}ms;"></span></td>
+        `).join('')}
+      </tr>
+    `).join('');
+
+    return `
+      <div class="desktop-register table-wrap" aria-busy="true" aria-label="Loading records">
+        <table class="table">
+          <thead>
+            <tr>${widths.map(() => `<th><span class="skeleton skeleton-th"></span></th>`).join('')}</tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function skeletonCardsHtml(cardCount = 4){
+    const cards = Array.from({length: cardCount}, () => `
+      <div class="register-card skeleton-card" aria-hidden="true">
+        <div class="register-card-top">
+          <span class="skeleton skeleton-pill"></span>
+          <span class="skeleton skeleton-line" style="width:74px;"></span>
+        </div>
+        <span class="skeleton skeleton-line" style="width:45%;height:16px;margin-top:10px;"></span>
+        <span class="skeleton skeleton-line" style="width:88%;margin-top:8px;"></span>
+        <div class="register-card-meta">
+          <span class="skeleton skeleton-line" style="width:32%;"></span>
+          <span class="skeleton skeleton-line" style="width:48%;"></span>
+        </div>
+      </div>
+    `).join('');
+    return `<div class="mobile-register" aria-busy="true" aria-label="Loading records">${cards}</div>`;
+  }
+
+  function emptyStateHtml(message, actionBtnHtml = ''){
+    return `
+      <div class="empty">
+        <div class="empty-icon" aria-hidden="true">${ICONS.inboxEmpty}</div>
+        <p>${esc(message)}</p>
+        ${actionBtnHtml ? `<div class="empty-action">${actionBtnHtml}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function closeMobileMenu(){
+    $('.sidebar')?.classList.remove('open');
+    $('#mobileOverlay')?.classList.remove('show');
+  }
+
+  function toggleMobileMenu(){
+    const sidebar = $('.sidebar');
+    const overlay = $('#mobileOverlay');
+    if(!sidebar) return;
+    const open = sidebar.classList.toggle('open');
+    overlay?.classList.toggle('show', open);
+  }
+
+  function modal(title,body,foot){
+    const old = $('#modal');
+    if(old) old.remove();
+
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>${esc(title)}</h3>
+            <button class="icon-btn" onclick="App.closeModal()" aria-label="Close">${ICONS.close}</button>
+          </div>
+          <div class="modal-body">${body}</div>
+          <div class="modal-foot">${foot}</div>
+        </div>
+      </div>
+    `);
+
+    const modalElement = $('#modal');
+    if(modalElement){
+      modalElement.addEventListener('click', event => {
+        if(event.target === modalElement) App.closeModal();
+      });
+    }
+  }
+
+  function existingFilesField(type, recordId){
+    const files = state.editingFiles || [];
+    if(!recordId || !files.length) return '';
+    return `<div class="full existing-documents" id="existing-files-${type}">
+      <label>Existing Attachments (${files.length})</label>
+      <div class="file-list">
+        ${files.map(doc => `
+          <div class="file-row existing-file">
+            <span class="file-name">
+              <strong>${esc(doc.fileName)}</strong>
+              <small class="file-meta">${fileSize(doc.size)} · ${esc(doc.mimeType || 'file')}</small>
+            </span>
+            <div class="existing-file-actions">
+              <a class="btn small" target="_blank" href="${esc(doc.driveUrl)}" style="text-decoration:none;">Open</a>
+              <button type="button" class="btn small danger" data-doc-id="${esc(doc.id)}" data-type="${esc(type)}" data-record-id="${esc(recordId)}" onclick="App.archiveExistingFile(this.dataset.docId,this.dataset.type,this.dataset.recordId)">Remove</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+
+  function uploadField(type){
+    return `<div class="full">
+      <label>File Upload</label>
+      <div class="file-box" id="file-box-${type}">
+        <div class="file-box-icon" aria-hidden="true">${ICONS.paperclip}</div>
+        <strong>Drop file here or click to browse</strong>
+        <span class="file-box-hint">PDF or image · Maximum 20 MB</span>
+        <input id="files-${type}" type="file" multiple>
+        <div id="file-list-${type}" class="file-list"></div>
+      </div>
+    </div>`;
+  }
+
+  function formatDepartments(value){
+    if(Array.isArray(value)) return value.join(' | ');
+    const s = String(value || '').trim();
+    if(!s) return '';
+    try{
+      const parsed = JSON.parse(s);
+      if(Array.isArray(parsed)) return parsed.join(' | ');
+    }catch(error){}
+    return s;
+  }
+
+  function getCheckedDepartments(){
+    return [...document.querySelectorAll('#dispatchDepartments input[type="checkbox"]:checked')].map(checkbox => checkbox.value);
+  }
+
+  function renderDispatchDepartments(selected){
+    const wrap = $('#dispatchDepartments');
+    if(!wrap) return;
+
+    let selectedList = [];
+    if(Array.isArray(selected)){
+      selectedList = selected;
+    }else{
+      selectedList = String(selected || '').split(/\s*\|\s*/).map(x => x.trim()).filter(Boolean);
+    }
+
+    wrap.innerHTML = (state.settings.departments || []).map(department => {
+      const checked = selectedList.includes(department) ? ' checked' : '';
+      return `<label class="check-item">
+        <input type="checkbox" value="${esc(department)}" ${checked}>
+        <span>${esc(department)}</span>
+      </label>`;
+    }).join('');
+  }
+
+  const state = {
+    page:'dashboard',
+    settings:{departments:[],projects:[],posts:[]},
+    dispatch:[],
+    inward:[],
+    orders:[],
+    staff:[],
+    audit:[],
+    documents:[],
+    documentCounts:{},
+    filter:'',
+    projectFilter:'',
+    dateRange:'all',
+    selectedFiles:[],
+    editingFiles:[],
+    settingsDirty:false,
+    isLoading:false,
+    loadingRegisters:{dispatch:false,inward:false,orders:false,staff:false,audit:false}
+  };
+
+  function isTableLoading(type){
+    return !!(state.isLoading || state.loadingRegisters[type]);
+  }
+
+  function pageButtonSetup(){
+    $$('.nav button').forEach(button => {
+      button.classList.toggle('active', button.dataset.page === state.page);
+      button.onclick = () => App.go(button.dataset.page);
+    });
+    $$('.mobile-bottom-nav button').forEach(button => {
+      button.classList.toggle('active', button.dataset.mobilePage === state.page);
+    });
+  }
+
+  function render(){
+    pageButtonSetup();
+
+    const titles = {
+      dashboard:'Dashboard',
+      dispatch:'Dispatch Register',
+      inward:'Inward Register',
+      orders:'Orders',
+      staff:'Staff Register',
+      audit:'Audit Log',
+      settings:'Settings'
+    };
+
+    $('#pageTitle').textContent = titles[state.page] || 'ProgOffice';
+
+    try{
+      let content = '';
+      if(state.page === 'dashboard') content = dashboardPage();
+      else if(state.page === 'dispatch') content = registerPage('dispatch');
+      else if(state.page === 'inward') content = registerPage('inward');
+      else if(state.page === 'orders') content = ordersPage();
+      else if(state.page === 'staff') content = staffPage();
+      else if(state.page === 'audit') content = auditPage();
+      else if(state.page === 'settings') content = settingsPage();
+
+      $('#content').innerHTML = content;
+
+      if(['dispatch', 'inward', 'orders', 'staff', 'audit'].includes(state.page) && !isTableLoading(state.page)){
+        applyLiveFilter();
+      }
+    }catch(error){
+      console.error('Render error:', error);
+      $('#content').innerHTML = emptyStateHtml(`Error rendering page: ${error.message}`);
+    }
+  }
+
+  function timeGreeting(){
+    const hour = new Date().getHours();
+    if(hour < 12) return 'Good morning.';
+    if(hour < 17) return 'Good afternoon.';
+    return 'Good evening.';
+  }
+
+  function searchText(type,x){
+    if(type === 'dispatch'){
+      return [fmtDate(x.date),x.date,x.dispatchFrom,x.dispatchTo,formatDepartments(x.department),x.project,x.subject].join(' ').toLowerCase();
+    }
+    if(type === 'inward'){
+      return [fmtDate(x.date),x.date,x.dispatchNo,x.department,x.from,x.project,x.subject,x.markingNeeded].join(' ').toLowerCase();
+    }
+    return [x.name,x.designation,x.mobile,x.project,x.joiningDate,x.remarks].join(' ').toLowerCase();
+  }
+
+  function getFilteredRegisterRecords(type){
+    const data = type === 'dispatch' ? (state.dispatch || []) : (state.inward || []);
+    const q = String(state.filter || '').trim().toLowerCase();
+    const proj = String(state.projectFilter || '');
+    const range = String(state.dateRange || 'all');
+
+    return data.filter(x => {
+      const textMatch = !q || searchText(type, x).includes(q);
+      const projMatch = !proj || String(x.project || '').trim() === proj;
+      const dateMatch = matchesDateRange(x.date, range);
+      return textMatch && projMatch && dateMatch;
+    });
+  }
+
+  function csvCell(value){
+    const s = String(value ?? '').replace(/\r?\n/g, ' ');
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  function settingsChanged(){ state.settingsDirty = true; }
+
+  function updateDepartmentCount(){
+    const checked = document.querySelectorAll('#dispatchDepartments input[type="checkbox"]:checked').length;
+    const total = document.querySelectorAll('#dispatchDepartments input[type="checkbox"]').length;
+    const el = document.getElementById('departmentSelectedCount');
+    if(el) el.textContent = checked + ' selected' + (total ? ' of ' + total : '');
+  }
+
+  window.filterChecklist = function(id,value){
+    const q = String(value || '').trim().toLowerCase();
+    document.querySelectorAll('#' + id + ' .check-item, #' + id + ' .employee').forEach(item=>{
+      item.classList.toggle('check-hidden', !!q && !item.textContent.toLowerCase().includes(q));
+    });
+  };
+
+  window.selectAllDepartments = function(){
+    document.querySelectorAll('#dispatchDepartments .check-item').forEach(item=>{
+      if(!item.classList.contains('check-hidden')){
+        const cb=item.querySelector('input[type="checkbox"]');
+        if(cb) cb.checked=true;
+      }
+    });
+    updateDepartmentCount();
+  };
+
+  window.clearAllDepartments = function(){
+    document.querySelectorAll('#dispatchDepartments .check-item').forEach(item=>{
+      if(!item.classList.contains('check-hidden')){
+        const cb=item.querySelector('input[type="checkbox"]');
+        if(cb) cb.checked=false;
+      }
+    });
+    updateDepartmentCount();
+  };
+
+  function updateEmployeeCount(){
+    const checked = document.querySelectorAll('#markedEmployees input[name="markedTo"]:checked').length;
+    const total = document.querySelectorAll('#markedEmployees input[name="markedTo"]').length;
+    const el = document.getElementById('employeeSelectedCount');
+    if(el) el.textContent = checked + ' selected' + (total ? ' of ' + total : '');
+  }
+
+  window.selectAllEmployees = function(){
+    document.querySelectorAll('#markedEmployees .employee').forEach(item=>{
+      if(!item.classList.contains('check-hidden')){
+        const cb=item.querySelector('input[name="markedTo"]');
+        if(cb) cb.checked=true;
+      }
+    });
+    updateEmployeeCount();
+  };
+
+  window.clearAllEmployees = function(){
+    document.querySelectorAll('#markedEmployees .employee').forEach(item=>{
+      if(!item.classList.contains('check-hidden')){
+        const cb=item.querySelector('input[name="markedTo"]');
+        if(cb) cb.checked=false;
+      }
+    });
+    updateEmployeeCount();
+  };
+
+  function matchesDateRange(dateStr, range){
+    if(!range || range === 'all') return true;
+    const d = String(dateStr || '').slice(0, 10);
+    if(!d) return false;
+    const todayStr = today();
+    if(range === 'today') return d === todayStr;
+    if(range === 'week') return d >= shiftDays(-6) && d <= todayStr;
+    if(range === 'month') return d.slice(0, 7) === todayStr.slice(0, 7);
+    if(range === 'lastMonth') return d.slice(0, 7) === lastMonthPrefix();
+    return true;
+  }
+
+  function applyLiveFilter(){
+    const q = String(state.filter || '').trim().toLowerCase();
+    const isRegister = state.page === 'dispatch' || state.page === 'inward';
+    const proj = isRegister ? String(state.projectFilter || '') : '';
+    const range = isRegister ? String(state.dateRange || 'all') : 'all';
+    const hasFilter = !!(q || proj || range !== 'all');
+    const isMobile = window.innerWidth <= 768;
+    const allItems = document.querySelectorAll('.live-filter-item');
+
+    allItems.forEach(item => {
+      const textMatch = !q || item.textContent.toLowerCase().includes(q);
+      const projMatch = !proj || (item.dataset.project || '') === proj;
+      const dateMatch = matchesDateRange(item.dataset.date || '', range);
+      item.classList.toggle('search-hidden', !(textMatch && projMatch && dateMatch));
+    });
+
+    const activeSelector = isMobile
+      ? '.mobile-register .live-filter-item, .staff-mobile .live-filter-item'
+      : '.desktop-register .live-filter-item, .staff-table-wrap .live-filter-item';
+    const activeItems = document.querySelectorAll(activeSelector);
+    const total = activeItems.length;
+    const visible = [...activeItems].filter(item => !item.classList.contains('search-hidden')).length;
+
+    const count = document.getElementById('searchCount');
+    if(count){
+      count.textContent = hasFilter ? `${visible} of ${total} record(s)` : `${total} record(s)`;
+    }
+
+    const clearBtn = document.getElementById('searchClearBtn');
+    if(clearBtn){
+      clearBtn.classList.toggle('hidden', !q);
+    }
+
+    const clearAllBtn = document.getElementById('clearAllFiltersBtn');
+    if(clearAllBtn){
+      clearAllBtn.classList.toggle('hidden', !hasFilter);
+    }
+
+    const emptyFilter = document.getElementById('filterEmptyState');
+    if(emptyFilter){
+      emptyFilter.classList.toggle('hidden', !(hasFilter && total > 0 && visible === 0));
+    }
+
+    return visible;
+  }
+
+  function dashboardPage(){
+    const d = state.dispatch || [];
+    const i = state.inward || [];
+    const s = state.staff || [];
+
+    const td = d.filter(x => x.date === today()).length;
+    const ti = i.filter(x => x.date === today()).length;
+
+    const recent = [
+      ...d.map(x => ({...x, _type:'Dispatch', _recordType:'dispatch'})),
+      ...i.map(x => ({...x, _type:'Inward', _recordType:'inward'}))
+    ].sort((a,b) =>
+      String(b.date || '').localeCompare(String(a.date || '')) ||
+      String(b.createdAt || '').localeCompare(String(a.createdAt || ''))
+    ).slice(0,5);
+
+    const recentHtml = recent.length ? recent.map(x => `
+      <button type="button" class="activity activity-btn" data-id="${esc(x.id)}" data-type="${esc(x._recordType)}" onclick="App.view(this.dataset.id,this.dataset.type)">
+        <div class="activity-dot">${x._type === 'Dispatch' ? ICONS.arrowUpRight : ICONS.arrowDownLeft}</div>
+        <div class="activity-main">
+          <strong>${esc(x.subject || 'Untitled')}</strong>
+          <span>${esc(x._type)} · ${esc(x.project || 'General')}</span>
+        </div>
+        <div class="activity-time">${fmtDate(x.date)}</div>
+      </button>
+    `).join('') : emptyStateHtml('No recent activity yet.');
+
+    return `
+      <div class="dashboard-hero">
+        <div class="hero-content">
+          <div class="hero-eyebrow">Office Command Center</div>
+          <div class="hero-title">${timeGreeting()}<br>Everything is under control.</div>
+          <p class="hero-sub">Your registers, documents and office activity in one structured workspace.</p>
+          <div class="hero-actions">
+            <button class="btn primary" onclick="App.newDispatch()">${ICONS.plus}<span>New Dispatch</span></button>
+            <button class="btn" onclick="App.newInward()">${ICONS.plus}<span>New Inward</span></button>
+            <button class="btn" onclick="App.go('staff')">View Staff</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-clock">
+            <span class="clock-label">LOCAL OFFICE TIME</span>
+            <strong id="liveClock">--:--:--</strong>
+            <span class="clock-date">${fmtDate(today())}</span>
+          </div>
+          <div class="hero-metrics-mini">
+            <div><span>Today Out</span><b>${td}</b></div>
+            <div><span>Today In</span><b>${ti}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card stat">
+          <div class="stat-label">TOTAL DISPATCH</div>
+          <div class="stat-value">${d.length}</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">TOTAL INWARD</div>
+          <div class="stat-value">${i.length}</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">ACTIVE STAFF</div>
+          <div class="stat-value">${s.length}</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">TODAY'S DISPATCH</div>
+          <div class="stat-value">${td}</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">TODAY'S INWARD</div>
+          <div class="stat-value">${ti}</div>
+        </div>
+      </div>
+      <div class="bento">
+        <div class="card panel">
+          <div class="panel-head-row">
+            <div>
+              <h3>Recent activity</h3>
+              <p>Latest correspondence</p>
+            </div>
+            <div class="activity-links">
+              <button class="btn small" onclick="App.go('dispatch')">Dispatch</button>
+              <button class="btn small" onclick="App.go('inward')">Inward</button>
+            </div>
+          </div>
+          <div class="activity-list">${recentHtml}</div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head-row">
+            <div>
+              <h3>Quick actions</h3>
+              <p>Jump directly to your work</p>
+            </div>
+          </div>
+          <div class="quick-grid">
+            <button class="quick" onclick="App.newDispatch()">
+              <div class="q-icon">${ICONS.arrowUpRight}</div>
+              <strong>Dispatch</strong>
+              <span>Send a letter</span>
+            </button>
+            <button class="quick" onclick="App.newInward()">
+              <div class="q-icon">${ICONS.arrowDownLeft}</div>
+              <strong>Inward</strong>
+              <span>Receive a letter</span>
+            </button>
+            <button class="quick" onclick="App.newStaff()">
+              <div class="q-icon">${ICONS.plus}</div>
+              <strong>Staff</strong>
+              <span>Add employee</span>
+            </button>
+            <button class="quick" onclick="App.go('settings')">
+              <div class="q-icon">${ICONS.settings}</div>
+              <strong>Settings</strong>
+              <span>Manage lists</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function registerPage(type){
+    const isD = type === 'dispatch';
+    const data = isD ? state.dispatch : state.inward;
+    const loading = isTableLoading(type);
+    const projects = [...new Set(data.map(x => String(x.project || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    const datePills = [
+      ['all', 'All Dates'],
+      ['today', 'Today'],
+      ['week', 'Last 7 Days'],
+      ['month', 'This Month'],
+      ['lastMonth', 'Last Month']
+    ];
+
+    const bodyHtml = loading
+      ? skeletonTableHtml(['84px','80px','180px','100px','220px','48px','130px']) + skeletonCardsHtml()
+      : (data.length ? `
+          <div class="desktop-register table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  ${isD ? `<th>Date</th><th>Dispatch No.</th><th>Department</th><th>Project</th><th>Subject</th><th>Files</th><th class="action-cell">Action</th>` : `<th>Date</th><th>Dispatch No.</th><th>Department</th><th>From</th><th>Subject</th><th>Marking</th><th class="action-cell">Action</th>`}
+                </tr>
+              </thead>
+              <tbody>
+                ${data.map(x => registerRow(x, type)).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-register">
+            ${data.map(x => registerCard(x,type)).join('')}
+          </div>
+          <div id="filterEmptyState" class="empty small-empty hidden">No matching records found.</div>
+        ` : emptyStateHtml('No records found.', `<button class="btn primary" onclick="App.${isD ? 'newDispatch' : 'newInward'}()">${ICONS.plus}<span>New ${isD ? 'Dispatch' : 'Inward'}</span></button>`));
+
+    return `
+      <div class="page-head">
+        <div>
+          <h2>${isD ? 'Dispatch Register' : 'Inward Register'}</h2>
+          <p>${loading ? 'Loading records…' : `${data.length} record(s)`}</p>
+        </div>
+        <button class="btn primary" onclick="App.${isD ? 'newDispatch' : 'newInward'}()">${ICONS.plus}<span>New ${isD ? 'Dispatch' : 'Inward'}</span></button>
+      </div>
+      <div class="card panel">
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" class="input" placeholder="Search register..." value="${esc(state.filter)}" oninput="App.filter(this.value)">
+            <button id="searchClearBtn" class="search-clear${state.filter ? '' : ' hidden'}" type="button" onclick="App.clearFilter()" aria-label="Clear search">${ICONS.close}</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn" onclick="App.exportCsv('${type}')" title="Export filtered records to CSV">
+              ${ICONS.download}
+              <span>Export CSV</span>
+            </button>
+            <button type="button" class="btn" onclick="App.printRegister('${type}')" title="Print register">
+              ${ICONS.printer}
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-group">
+            <span class="filter-label">Date</span>
+            <div class="filter-pills" id="dateFilterPills">
+              ${datePills.map(([key, label]) => `
+                <button type="button" class="filter-pill${state.dateRange === key ? ' active' : ''}" data-date-range="${key}" onclick="App.setDateRange(this.dataset.dateRange)">${label}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${projects.length ? `
+            <div class="filter-group">
+              <span class="filter-label">Project</span>
+              <div class="filter-pills" id="projectFilterPills">
+                <button type="button" class="filter-pill${!state.projectFilter ? ' active' : ''}" data-project="" onclick="App.setProjectFilter(this.dataset.project)">All Projects</button>
+                ${projects.map(project => `
+                  <button type="button" class="filter-pill${state.projectFilter === project ? ' active' : ''}" data-project="${esc(project)}" onclick="App.setProjectFilter(this.dataset.project)">${esc(project)}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        <div class="search-meta">
+          <button id="clearAllFiltersBtn" type="button" class="filter-clear-link hidden" onclick="App.clearAllFilters()">Clear all filters</button>
+          <span id="searchCount" style="margin-left:auto;"></span>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function ordersPage(){
+    const data = state.orders || [];
+    const loading = isTableLoading('orders');
+    const bodyHtml = loading
+      ? skeletonTableHtml(['84px','90px','110px','220px','160px','72px']) + skeletonCardsHtml()
+      : (data.length ? `
+          <div class="desktop-register table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Ref No.</th><th>Project</th><th>Subject</th><th>Remarks / Party</th><th class="action-cell">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.map(x => `
+                  <tr class="live-filter-item">
+                    <td>${fmtDate(x.date)}</td>
+                    <td><b>${esc(x.referenceNo || '—')}</b></td>
+                    <td>${esc(x.project || '—')}</td>
+                    <td>${esc(x.subject || '—')}</td>
+                    <td>${esc([x.legacyParty, x.legacyRemarks].filter(Boolean).join(' · ') || '—')}</td>
+                    <td class="action-cell">
+                      <button class="btn small" data-id="${esc(x.id)}" data-type="orders" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-register">
+            ${data.map(x => `
+              <article class="register-card live-filter-item">
+                <div class="register-card-top">
+                  <span class="badge">Order</span>
+                  <span class="register-card-date">${fmtDate(x.date)}</span>
+                </div>
+                <strong class="register-card-title">${esc(x.referenceNo || '—')}</strong>
+                <div class="register-card-subject">${esc(x.subject || 'Untitled')}</div>
+                <div class="register-card-meta">
+                  <span>${esc(x.project || '—')}</span>
+                  <span>${esc([x.legacyParty, x.legacyRemarks].filter(Boolean).join(' · ') || '—')}</span>
+                </div>
+                <div class="register-card-foot">
+                  <span>${esc(x.status || 'Active')}</span>
+                  <div class="card-actions">
+                    <button class="btn small" data-id="${esc(x.id)}" data-type="orders" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+          <div id="filterEmptyState" class="empty small-empty hidden">No matching orders found.</div>
+        ` : emptyStateHtml('No orders found in V2_Orders.'));
+
+    return `
+      <div class="page-head">
+        <div>
+          <h2>Orders</h2>
+          <p>${loading ? 'Loading orders…' : `${data.length} office order(s) · V2_Orders`}</p>
+        </div>
+        <span class="badge gray">Read-only</span>
+      </div>
+      <div class="card panel">
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" class="input" placeholder="Search orders by subject, ref no., project..." value="${esc(state.filter)}" oninput="App.filter(this.value)">
+            <button id="searchClearBtn" class="search-clear${state.filter ? '' : ' hidden'}" type="button" onclick="App.clearFilter()" aria-label="Clear search">${ICONS.close}</button>
+          </div>
+        </div>
+        <div class="search-meta"><span id="searchCount" style="margin-left:auto;"></span></div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function auditActionBadge(action){
+    const a = String(action || '').toUpperCase();
+    if(a === 'ADD') return 'green';
+    if(a === 'ARCHIVE' || a === 'DELETE') return 'red';
+    if(a === 'SETTINGS' || a === 'RENAME' || a === 'MIGRATE_FILES') return 'amber';
+    return '';
+  }
+
+  function auditRecordLabel(x){
+    const type = String(x.recordType || '').toLowerCase();
+    const id = String(x.recordId || '');
+    if(type === 'dispatch'){
+      const r = (state.dispatch || []).find(item => String(item.id) === id);
+      if(r){
+        const no = (r.dispatchFrom || '') + (r.dispatchTo ? '-' + r.dispatchTo : '');
+        return `Ltr ${no || '—'}${r.subject ? ' · ' + r.subject : ''}`;
+      }
+    }else if(type === 'inward'){
+      const r = (state.inward || []).find(item => String(item.id) === id);
+      if(r){
+        return `Ltr ${r.dispatchNo || '—'}${r.subject ? ' · ' + r.subject : ''}`;
+      }
+    }else if(type === 'staff'){
+      const r = (state.staff || []).find(item => String(item.id) === id);
+      if(r) return r.name || id;
+    }
+    return id || '—';
+  }
+
+  function auditPage(){
+    const data = state.audit || [];
+    const loading = isTableLoading('audit');
+    const bodyHtml = loading
+      ? skeletonTableHtml(['125px','72px','74px','190px','220px','140px']) + skeletonCardsHtml()
+      : (data.length ? `
+          <div class="desktop-register table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th><th>Action</th><th>Type</th><th>Record</th><th>Details</th><th>User</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.map(x => `
+                  <tr class="live-filter-item">
+                    <td style="white-space:nowrap;">${esc(fmtDateTime(x.timestamp))}</td>
+                    <td><span class="badge ${auditActionBadge(x.action)}">${esc(x.action || '—')}</span></td>
+                    <td>${esc(x.recordType || '—')}</td>
+                    <td style="max-width:260px;overflow-wrap:anywhere;">${esc(auditRecordLabel(x))}</td>
+                    <td style="max-width:340px;overflow-wrap:anywhere;">${esc(x.details || '—')}</td>
+                    <td>${esc(x.user || '—')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-register">
+            ${data.map(x => `
+              <article class="register-card live-filter-item">
+                <div class="register-card-top">
+                  <span class="badge ${auditActionBadge(x.action)}">${esc(x.action || 'LOG')}</span>
+                  <span class="register-card-date">${esc(fmtDateTime(x.timestamp))}</span>
+                </div>
+                <strong class="register-card-title">${esc(x.recordType || '—')} · ${esc(auditRecordLabel(x))}</strong>
+                <div class="register-card-subject">${esc(x.details || '—')}</div>
+                <div class="register-card-meta">
+                  <span>${esc(x.user || '—')}</span>
+                  <span>${esc(x.recordType || '')}</span>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+          <div id="filterEmptyState" class="empty small-empty hidden">No matching audit entries found.</div>
+        ` : emptyStateHtml('No audit entries found in V2_Audit.'));
+
+    return `
+      <div class="page-head">
+        <div>
+          <h2>Audit Log</h2>
+          <p>${loading ? 'Loading audit log…' : `${data.length} log entry(ies) · V2_Audit`}</p>
+        </div>
+        <span class="badge gray">Read-only</span>
+      </div>
+      <div class="card panel">
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" class="input" placeholder="Search audit logs by action, type, record, user..." value="${esc(state.filter)}" oninput="App.filter(this.value)">
+            <button id="searchClearBtn" class="search-clear${state.filter ? '' : ' hidden'}" type="button" onclick="App.clearFilter()" aria-label="Clear search">${ICONS.close}</button>
+          </div>
+        </div>
+        <div class="search-meta"><span id="searchCount" style="margin-left:auto;"></span></div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function registerCard(x,type){
+    const projAttr = esc(String(x.project || '').trim());
+    const dateAttr = esc(String(x.date || '').slice(0,10));
+    if(type === 'dispatch'){
+      const no = esc(x.dispatchFrom || '') + (x.dispatchTo ? '-' + esc(x.dispatchTo) : '');
+      return `
+        <article class="register-card live-filter-item" data-project="${projAttr}" data-date="${dateAttr}">
+          <div class="register-card-top">
+            <span class="badge">Dispatch</span>
+            <span class="register-card-date">${fmtDate(x.date)}</span>
+          </div>
+          <strong class="register-card-title">${no || '—'}</strong>
+          <div class="register-card-subject">${esc(x.subject || 'Untitled')}</div>
+          <div class="register-card-meta">
+            <span>${esc(x.project || '—')}</span>
+            <span>${esc(formatDepartments(x.department) || '—')}</span>
+          </div>
+          <div class="register-card-foot">
+            <span>${documentCount(x.id,'dispatch')} file(s)</span>
+            <div class="card-actions">
+              <button class="btn small" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+              <button class="btn small" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+              <button class="btn small danger" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+            </div>
+          </div>
+        </article>`;
+    }
+    return `
+      <article class="register-card live-filter-item" data-project="${projAttr}" data-date="${dateAttr}">
+        <div class="register-card-top">
+          <span class="badge ${x.markingNeeded === 'Yes' ? 'green' : 'gray'}">${x.markingNeeded === 'Yes' ? 'Marked' : 'Not marked'}</span>
+          <span class="register-card-date">${fmtDate(x.date)}</span>
+        </div>
+        <strong class="register-card-title">${esc(x.dispatchNo || '—')}</strong>
+        <div class="register-card-subject">${esc(x.subject || 'Untitled')}</div>
+        <div class="register-card-meta">
+          <span>${esc(x.department || '—')}</span>
+          <span>${esc(x.from || '—')}</span>
+        </div>
+        <div class="register-card-foot">
+          <span>${esc(x.project || '—')}</span>
+          <div class="card-actions">
+            <button class="btn small" data-id="${esc(x.id)}" data-type="inward" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+            <button class="btn small" data-id="${esc(x.id)}" data-type="inward" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+            <button class="btn small danger" data-id="${esc(x.id)}" data-type="inward" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function registerRow(x,type){
+    const projAttr = esc(String(x.project || '').trim());
+    const dateAttr = esc(String(x.date || '').slice(0,10));
+    if(type === 'dispatch'){
+      const no = esc(x.dispatchFrom || '') + (x.dispatchTo ? '-' + esc(x.dispatchTo) : '');
+      return `
+        <tr class="live-filter-item" data-project="${projAttr}" data-date="${dateAttr}">
+          <td>${fmtDate(x.date)}</td>
+          <td><b>${no}</b></td>
+          <td>${esc(formatDepartments(x.department) || '—')}</td>
+          <td>${esc(x.project || '—')}</td>
+          <td>${esc(x.subject || '—')}</td>
+          <td>${documentCount(x.id, 'dispatch')}</td>
+          <td class="action-cell">
+            <button class="btn small" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+            <button class="btn small" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+            <button class="btn small danger" data-id="${esc(x.id)}" data-type="dispatch" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+          </td>
+        </tr>
+      `;
+    }
+    return `
+      <tr class="live-filter-item" data-project="${projAttr}" data-date="${dateAttr}">
+        <td>${fmtDate(x.date)}</td>
+        <td><b>${esc(x.dispatchNo || '—')}</b></td>
+        <td>${esc(formatDepartments(x.department) || '—')}</td>
+        <td>${esc(x.from || '—')}</td>
+        <td>${esc(x.subject || '—')}</td>
+        <td>${x.markingNeeded === 'Yes' ? `<span class="badge green">Yes</span>` : `<span class="badge gray">No</span>`}</td>
+        <td class="action-cell">
+          <button class="btn small" data-id="${esc(x.id)}" data-type="inward" onclick="App.view(this.dataset.id,this.dataset.type)">View</button>
+          <button class="btn small" data-id="${esc(x.id)}" data-type="inward" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+          <button class="btn small danger" data-id="${esc(x.id)}" data-type="inward" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+        </td>
+      </tr>
+    `;
+  }
+
+  function documentCount(id,type){
+    const n = Number(state.documentCounts[(type || '') + '|' + String(id)] || 0);
+    return n ? `<span class="badge">${n}</span>` : '—';
+  }
+
+  function dispatchForm(x={}){
+    const edit = !!x.id;
+    const body = `
+      <form id="dispatchForm" class="form-grid">
+        <input type="hidden" name="id" value="${esc(x.id || '')}">
+        <div>
+          <label>Date <span class="required">*</span></label>
+          <input class="input" name="date" type="date" required value="${esc(x.date || today())}">
+        </div>
+        <div></div>
+        <div>
+          <label>Dispatch No. — From <span class="required">*</span></label>
+          <input class="input" name="dispatchFrom" required value="${esc(x.dispatchFrom || '')}" placeholder="331">
+        </div>
+        <div>
+          <label>Dispatch No. — To <span style="color:var(--muted)">(optional)</span></label>
+          <input class="input" name="dispatchTo" value="${esc(x.dispatchTo || '')}" placeholder="332">
+          <small class="hint">Example: From 331, To 332 → 331-332</small>
+        </div>
+        <div>
+          <label>Department <span class="required">*</span></label>
+          <div class="check-tools">
+            <input class="input checklist-search" id="departmentSearch" placeholder="Search departments..." oninput="filterChecklist('dispatchDepartments',this.value)">
+            <div class="check-tool-actions">
+              <button type="button" class="btn small" onclick="selectAllDepartments()">Select all</button>
+              <button type="button" class="btn small" onclick="clearAllDepartments()">Clear</button>
+              <span id="departmentSelectedCount" class="check-count">0 selected</span>
+            </div>
+          </div>
+          <div id="dispatchDepartments" class="check-grid"></div>
+          <div class="hint">Select one or more departments.</div>
+        </div>
+        <div>
+          <label>Project <span class="required">*</span></label>
+          <select class="select" name="project" required>
+            <option value="">Select project</option>
+            ${state.settings.projects.map(value => `<option value="${esc(value)}" ${x.project === value ? 'selected' : ''}>${esc(value)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="full">
+          <label>Subject <span class="required">*</span></label>
+          <input class="input" name="subject" required value="${esc(x.subject || '')}">
+        </div>
+        ${edit ? existingFilesField('dispatch', x.id) : ''}
+        ${uploadField('dispatch')}
+      </form>
+    `;
+    modal(edit ? 'Edit Dispatch' : 'New Dispatch', body, `
+      <button class="btn" onclick="App.closeModal()">Cancel</button>
+      <button class="btn primary" form="dispatchForm">${edit ? 'Update' : 'Save'}</button>
+    `);
+    renderDispatchDepartments(x.department);
+    updateDepartmentCount();
+    document.querySelectorAll('#dispatchDepartments input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',updateDepartmentCount));
+    setupFileDropzone('dispatch');
+    $('#dispatchForm').onsubmit = event => App.saveDispatch(event);
+    $('#files-dispatch').onchange = event => { state.selectedFiles = [...event.target.files]; showFiles('dispatch'); };
+    showFiles('dispatch');
+  }
+
+  function inwardForm(x={}){
+    const edit = !!x.id;
+    let marked = [];
+    try{ marked = JSON.parse(x.markedTo || '[]'); }catch(error){ marked = []; }
+    const body = `
+      <form id="inwardForm" class="form-grid">
+        <input type="hidden" name="id" value="${esc(x.id || '')}">
+        <div>
+          <label>Date <span class="required">*</span></label>
+          <input class="input" name="date" type="date" required value="${esc(x.date || today())}">
+        </div>
+        <div>
+          <label>Dispatch No. <span class="required">*</span></label>
+          <input class="input" name="dispatchNo" required value="${esc(x.dispatchNo || '')}">
+        </div>
+        <div>
+          <label>Department <span class="required">*</span></label>
+          <select class="select" name="department" required>
+            <option value="">Select department</option>
+            ${state.settings.departments.map(value => `<option value="${esc(value)}" ${x.department === value ? 'selected' : ''}>${esc(value)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>From</label>
+          <input class="input" name="from" value="${esc(x.from || '')}" placeholder="Sending officer / office">
+        </div>
+        <div>
+          <label>Project <span class="required">*</span></label>
+          <select class="select" name="project" required>
+            <option value="">Select project</option>
+            ${state.settings.projects.map(value => `<option value="${esc(value)}" ${x.project === value ? 'selected' : ''}>${esc(value)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="full">
+          <label>Subject <span class="required">*</span></label>
+          <input class="input" name="subject" required value="${esc(x.subject || '')}">
+        </div>
+        ${edit ? existingFilesField('inward', x.id) : ''}
+        ${uploadField('inward')}
+        <div class="full">
+          <label>Marking Needed?</label>
+          <div class="radio-row">
+            <label><input type="radio" name="markingNeeded" value="No" ${x.markingNeeded !== 'Yes' ? 'checked' : ''}> No</label>
+            <label><input type="radio" name="markingNeeded" value="Yes" ${x.markingNeeded === 'Yes' ? 'checked' : ''}> Yes</label>
+          </div>
+        </div>
+        <div class="full hidden" id="markingBox">
+          <label>Select Employees <span class="required">*</span></label>
+          <div class="check-tools">
+            <input class="input checklist-search" placeholder="Search employees..." oninput="filterChecklist('markedEmployees',this.value)">
+            <div class="check-tool-actions">
+              <button type="button" class="btn small" onclick="selectAllEmployees()">Select all</button>
+              <button type="button" class="btn small" onclick="clearAllEmployees()">Clear</button>
+              <span id="employeeSelectedCount" class="check-count">0 selected</span>
+            </div>
+          </div>
+          <div class="employee-list" id="markedEmployees">
+            ${state.staff.filter(s => s.status !== 'Archived').map(s => `
+              <label class="employee">
+                <input type="checkbox" name="markedTo" value="${esc(s.id)}" ${marked.includes(s.id) ? 'checked' : ''}>
+                <span><b>${esc(s.name)}</b><small>${esc(s.designation || '')}</small></span>
+              </label>
+            `).join('') || emptyStateHtml('No staff records. Add employees in Staff first.')}
+          </div>
+        </div>
+      </form>
+    `;
+    modal(edit ? 'Edit Inward' : 'New Inward', body, `
+      <button class="btn" onclick="App.closeModal()">Cancel</button>
+      <button class="btn primary" form="inwardForm">${edit ? 'Update' : 'Save'}</button>
+    `);
+    $('#inwardForm').onsubmit = event => App.saveInward(event);
+    $('#files-inward').onchange = event => { state.selectedFiles = [...event.target.files]; showFiles('inward'); };
+    $$('input[name="markingNeeded"]').forEach(radio => radio.onchange = toggleMarking);
+    toggleMarking();
+    updateEmployeeCount();
+    document.querySelectorAll('#markedEmployees input[name="markedTo"]').forEach(cb=>cb.addEventListener('change',updateEmployeeCount));
+    setupFileDropzone('inward');
+    showFiles('inward');
+  }
+
+  function toggleMarking(){
+    const yes = document.querySelector('#inwardForm input[name="markingNeeded"]:checked')?.value === 'Yes';
+    $('#markingBox')?.classList.toggle('hidden', !yes);
+  }
+
+  function setupFileDropzone(type){
+    const box = $('#file-box-' + type);
+    const input = $('#files-' + type);
+    if(!box || !input || box.dataset.bound === '1') return;
+    box.dataset.bound = '1';
+    ['dragenter','dragover'].forEach(eventName=>box.addEventListener(eventName,e=>{e.preventDefault();box.classList.add('dragover');}));
+    ['dragleave','drop'].forEach(eventName=>box.addEventListener(eventName,e=>{e.preventDefault();box.classList.remove('dragover');}));
+    box.addEventListener('drop',e=>{
+      const files = [...(e.dataTransfer?.files || [])];
+      if(files.length){ state.selectedFiles = files; showFiles(type); }
+    });
+  }
+
+  function showFiles(type){
+    const element = $('#file-list-' + type);
+    if(!element) return;
+    element.innerHTML = (state.selectedFiles || []).map((file,index) => `
+      <div class="file-row">
+        <span class="file-name">${esc(file.name)} · ${fileSize(file.size)}</span>
+        <button type="button" class="file-remove" data-index="${index}" data-type="${esc(type)}" onclick="App.removeSelectedFile(Number(this.dataset.index),this.dataset.type)" aria-label="Remove ${esc(file.name)}">${ICONS.close}</button>
+      </div>
+    `).join('');
+  }
+
+  function staffCard(x){
+    return `
+      <article class="staff-card live-filter-item">
+        <div class="staff-card-head">
+          <div class="staff-avatar">${esc(initials(x.name))}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="staff-name">${esc(x.name)}</div>
+            <div class="staff-designation">${esc(x.designation || '—')}</div>
+          </div>
+        </div>
+        <div class="staff-details">
+          <div class="staff-detail"><span>Mobile</span><span>${esc(x.mobile || '—')}</span></div>
+          <div class="staff-detail"><span>Project</span><span>${esc(x.project || '—')}</span></div>
+          <div class="staff-detail"><span>Joining Date</span><span>${fmtDate(x.joiningDate)}</span></div>
+          ${x.remarks ? `<div class="staff-detail"><span>Remarks</span><span>${esc(x.remarks)}</span></div>` : ''}
+        </div>
+        <div class="card-actions" style="margin-top:12px;">
+          <button class="btn small" data-id="${esc(x.id)}" data-type="staff" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+          <button class="btn small danger" data-id="${esc(x.id)}" data-type="staff" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function staffPage(){
+    const rows = state.staff || [];
+    const loading = isTableLoading('staff');
+    const bodyHtml = loading
+      ? skeletonTableHtml(['160px','140px','110px','170px','110px']) + skeletonCardsHtml()
+      : (rows.length ? `
+          <div class="table-wrap staff-table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Designation</th><th>Mobile</th><th>Project</th><th class="action-cell">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(x => `
+                  <tr class="live-filter-item">
+                    <td><b>${esc(x.name)}</b></td>
+                    <td>${esc(x.designation)}</td>
+                    <td>${esc(x.mobile || '—')}</td>
+                    <td>${esc(x.project || '—')}</td>
+                    <td class="action-cell">
+                      <button class="btn small" data-id="${esc(x.id)}" data-type="staff" onclick="App.edit(this.dataset.id,this.dataset.type)">Edit</button>
+                      <button class="btn small danger" data-id="${esc(x.id)}" data-type="staff" onclick="App.archive(this.dataset.id,this.dataset.type)">Archive</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="staff-mobile">
+            ${rows.map(x => staffCard(x)).join('')}
+          </div>
+          <div id="filterEmptyState" class="empty small-empty hidden">No matching staff records found.</div>
+        ` : emptyStateHtml('No staff records.', `<button class="btn primary" onclick="App.newStaff()">${ICONS.plus}<span>New Staff</span></button>`));
+
+    return `
+      <div class="page-head">
+        <div>
+          <h2>Staff</h2>
+          <p>${loading ? 'Loading staff…' : `${rows.length} employee record(s)`}</p>
+        </div>
+        <button class="btn primary" onclick="App.newStaff()">${ICONS.plus}<span>New Staff</span></button>
+      </div>
+      <div class="card panel">
+        <div class="toolbar">
+          <div class="search">
+            <input id="searchInput" class="input" placeholder="Search employee..." value="${esc(state.filter)}" oninput="App.filter(this.value)">
+            <button id="searchClearBtn" class="search-clear${state.filter ? '' : ' hidden'}" type="button" onclick="App.clearFilter()" aria-label="Clear search">${ICONS.close}</button>
+          </div>
+        </div>
+        <div class="search-meta"><span id="searchCount" style="margin-left:auto;"></span></div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function staffForm(x={}){
+    const edit = !!x.id;
+    const body = `
+      <form id="staffForm" class="form-grid">
+        <input type="hidden" name="id" value="${esc(x.id || '')}">
+        <div>
+          <label>Name <span class="required">*</span></label>
+          <input class="input" name="name" required value="${esc(x.name || '')}">
+        </div>
+        <div>
+          <label>Designation <span class="required">*</span></label>
+          <select class="select" name="designation" required>
+            <option value="">Select designation</option>
+            ${state.settings.posts.map(value => `<option value="${esc(value)}" ${x.designation === value ? 'selected' : ''}>${esc(value)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Mobile</label>
+          <input class="input" name="mobile" value="${esc(x.mobile || '')}">
+        </div>
+        <div>
+          <label>Project</label>
+          <select class="select" name="project">
+            <option value="">Select project</option>
+            ${state.settings.projects.map(value => `<option value="${esc(value)}" ${x.project === value ? 'selected' : ''}>${esc(value)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Joining Date</label>
+          <input class="input" name="joiningDate" type="date" value="${esc(x.joiningDate || '')}">
+        </div>
+        <div class="full">
+          <label>Remarks</label>
+          <textarea class="textarea" name="remarks">${esc(x.remarks || '')}</textarea>
+        </div>
+      </form>
+    `;
+    modal(edit ? 'Edit Staff' : 'New Staff', body, `
+      <button class="btn" onclick="App.closeModal()">Cancel</button>
+      <button class="btn primary" form="staffForm">${edit ? 'Update' : 'Save'}</button>
+    `);
+    $('#staffForm').onsubmit = event => App.saveStaff(event);
+  }
+
+  function settingsPage(){
+    const block = (key,title) => `
+      <div class="card panel">
+        <h3 style="margin-top:0">${title}</h3>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="add-${key}" placeholder="Add new" onkeydown="if(event.key==='Enter'){event.preventDefault();App.addSetting('${key}');}">
+          <button class="btn" onclick="App.addSetting('${key}')">Add</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
+          ${(state.settings[key] || []).map((value,index) => `
+            <span class="badge">${esc(value)}<button type="button" class="chip-remove" data-key="${esc(key)}" data-index="${index}" onclick="App.removeSetting(this.dataset.key,Number(this.dataset.index))" aria-label="Remove ${esc(value)}">${ICONS.close}</button></span>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    return `
+      <div class="page-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Manage dropdown values</p>
+        </div>
+        <div class="settings-actions">
+          ${state.settingsDirty ? '<span class="unsaved-indicator">Unsaved changes</span>' : '<span class="saved-indicator">All changes saved</span>'}
+          <button class="btn primary" onclick="App.saveSettings()">Save Settings</button>
+        </div>
+      </div>
+      <div class="settings-stack">
+        ${block('departments', 'Departments')}
+        ${block('projects', 'Projects')}
+        ${block('posts', 'Designations')}
+      </div>
+    `;
+  }
+
+  window.App = {
+    async init(){
+      const useSkeleton = ['dispatch', 'inward', 'orders', 'staff', 'audit'].includes(state.page);
+      state.isLoading = true;
+      if(useSkeleton){
+        render();
+      }else{
+        setLoading(true);
+      }
+      try{
+        const data = await server('getInitialData') || {};
+        state.settings = data.settings || {departments:[],projects:[],posts:[]};
+        state.settingsDirty = false;
+        state.dispatch = data.dispatch || [];
+        state.inward = data.inward || [];
+        state.orders = data.orders || [];
+        state.staff = data.staff || [];
+        state.audit = data.audit || [];
+        state.documentCounts = data.documentCounts || {};
+        state.documents = [];
+      }catch(error){
+        console.error('Init error:', error);
+        toast(error.message, true);
+      }finally{
+        state.isLoading = false;
+        setLoading(false);
+        render();
+      }
+    },
+    toggleTheme(){
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      if(next === 'dark'){
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }else{
+        document.documentElement.removeAttribute('data-theme');
+      }
+      try{ localStorage.setItem('progoffice_theme', next); }catch(e){}
+      updateThemeButton();
+    },
+    exportCsv(type){
+      const rows = getFilteredRegisterRecords(type);
+      if(!rows.length){
+        toast('No matching records to export.', true);
+        return;
+      }
+      const isD = type === 'dispatch';
+      const headers = isD
+        ? ['Date', 'Dispatch No.', 'Department', 'Project', 'Subject', 'Files']
+        : ['Date', 'Dispatch No.', 'Department', 'From', 'Project', 'Subject', 'Marking Needed'];
+
+      const lines = [headers.map(csvCell).join(',')];
+      rows.forEach(x => {
+        if(isD){
+          const no = (x.dispatchFrom || '') + (x.dispatchTo ? '-' + x.dispatchTo : '');
+          const count = Number(state.documentCounts['dispatch|' + String(x.id)] || 0);
+          lines.push([
+            fmtDate(x.date),
+            no,
+            formatDepartments(x.department),
+            x.project || '',
+            x.subject || '',
+            count
+          ].map(csvCell).join(','));
+        }else{
+          lines.push([
+            fmtDate(x.date),
+            x.dispatchNo || '',
+            formatDepartments(x.department),
+            x.from || '',
+            x.project || '',
+            x.subject || '',
+            x.markingNeeded || 'No'
+          ].map(csvCell).join(','));
+        }
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `progoffice_${type}_${today()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Exported ${rows.length} ${type} record(s) to CSV`);
+    },
+    printRegister(type){
+      const rows = getFilteredRegisterRecords(type);
+      if(!rows.length){
+        toast('No matching records to print.', true);
+        return;
+      }
+      window.print();
+    },
+    async refresh(){
+      if(state.settingsDirty && state.page === 'settings'){
+        if(!confirm('You have unsaved settings changes. Refresh will discard them. Continue?')) return;
+      }
+      await this.init();
+    },
+    go(page){
+      if(page !== 'settings' && state.page === 'settings' && state.settingsDirty){
+        if(!confirm('You have unsaved settings changes. Leave without saving?')) return;
+      }
+      state.page = page;
+      state.filter = '';
+      state.projectFilter = '';
+      state.dateRange = 'all';
+      state.settingsDirty = page === 'settings' ? state.settingsDirty : false;
+      closeMobileMenu();
+      render();
+    },
+    filter(value){
+      state.filter = String(value || '');
+      applyLiveFilter();
+    },
+    clearFilter(){
+      state.filter = '';
+      const input = $('#searchInput');
+      if(input){
+        input.value = '';
+        input.focus();
+      }
+      applyLiveFilter();
+    },
+    setProjectFilter(project){
+      state.projectFilter = String(project || '');
+      $$('#projectFilterPills .filter-pill').forEach(pill => {
+        pill.classList.toggle('active', (pill.dataset.project || '') === state.projectFilter);
+      });
+      applyLiveFilter();
+    },
+    setDateRange(range){
+      state.dateRange = String(range || 'all');
+      $$('#dateFilterPills .filter-pill').forEach(pill => {
+        pill.classList.toggle('active', (pill.dataset.dateRange || 'all') === state.dateRange);
+      });
+      applyLiveFilter();
+    },
+    clearAllFilters(){
+      state.filter = '';
+      state.projectFilter = '';
+      state.dateRange = 'all';
+      const input = $('#searchInput');
+      if(input) input.value = '';
+      $$('#projectFilterPills .filter-pill').forEach(pill => {
+        pill.classList.toggle('active', (pill.dataset.project || '') === '');
+      });
+      $$('#dateFilterPills .filter-pill').forEach(pill => {
+        pill.classList.toggle('active', (pill.dataset.dateRange || 'all') === 'all');
+      });
+      applyLiveFilter();
+    },
+    toggleMobileMenu(){ toggleMobileMenu(); },
+    closeMobileMenu(){ closeMobileMenu(); },
+    closeModal(){
+      const p = $('#previewModal');
+      if(p) p.remove();
+      const m = $('#modal');
+      if(m) m.remove();
+      state.selectedFiles = [];
+      state.editingFiles = [];
+    },
+    closePreview(){
+      const p = $('#previewModal');
+      if(p) p.remove();
+    },
+    removeSelectedFile(index,type){
+      state.selectedFiles.splice(index,1);
+      const input = $('#files-' + type);
+      if(input) input.value = '';
+      showFiles(type);
+    },
+    async archiveExistingFile(docId, type, recordId){
+      if(!confirm('Remove this attachment from the record?')) return;
+      try{
+        setLoading(true);
+        await server('archiveDocument', docId);
+        state.editingFiles = (state.editingFiles || []).filter(doc => String(doc.id) !== String(docId));
+        const key = type + '|' + String(recordId);
+        const currentCount = Number(state.documentCounts[key] || 0);
+        if(currentCount > 0) state.documentCounts[key] = currentCount - 1;
+        const container = $('#existing-files-' + type);
+        if(container){
+          if(state.editingFiles.length){
+            container.outerHTML = existingFilesField(type, recordId);
+          }else{
+            container.remove();
+          }
+        }
+        state.audit = await server('listAuditLogs', '') || [];
+        render();
+        toast('Attachment removed');
+      }catch(error){
+        toast(error.message, true);
+      }finally{
+        setLoading(false);
+      }
+    },
+    newDispatch(){ state.selectedFiles = []; state.editingFiles = []; dispatchForm(); },
+    newInward(){ state.selectedFiles = []; state.editingFiles = []; inwardForm(); },
+    newStaff(){ staffForm(); },
+    async edit(id,type){
+      const arr = type === 'dispatch' ? state.dispatch : type === 'inward' ? state.inward : state.staff;
+      const x = arr.find(row => String(row.id) === String(id));
+      if(!x) return;
+      state.selectedFiles = [];
+      state.editingFiles = [];
+      if(type === 'dispatch' || type === 'inward'){
+        const count = Number(state.documentCounts[type + '|' + String(id)] || 0);
+        if(count > 0){
+          try{
+            setLoading(true);
+            state.editingFiles = await server('getDocuments', id, type) || [];
+          }catch(error){
+            toast(error.message, true);
+          }finally{
+            setLoading(false);
+          }
+        }
+      }
+      if(type === 'dispatch') dispatchForm(x);
+      else if(type === 'inward') inwardForm(x);
+      else staffForm(x);
+    },
+    async saveDispatch(event){
+      event.preventDefault();
+      const form = event.target;
+      if(form.dataset.submitting === '1') return;
+      const data = {
+        id:form.id.value,
+        date:form.date.value,
+        dispatchFrom:form.dispatchFrom.value.trim(),
+        dispatchTo:form.dispatchTo.value.trim(),
+        department:getCheckedDepartments(),
+        project:form.project.value,
+        subject:form.subject.value.trim()
+      };
+      if(!data.department.length){ toast('Select at least one department.', true); return; }
+      const submitBtn = document.querySelector('button[form="dispatchForm"]');
+      form.dataset.submitting = '1';
+      if(submitBtn) submitBtn.disabled = true;
+      try{
+        setLoading(true);
+        const row = data.id ? await server('updateRecord', 'dispatch', data) : await server('addRecord', 'dispatch', data);
+        const uploaded = await uploadPending(row.id, 'dispatch', data.date);
+        if(uploaded.length){
+          const key = 'dispatch|' + String(row.id);
+          state.documentCounts[key] = Number(state.documentCounts[key] || 0) + uploaded.length;
+        }
+        App.closeModal();
+        toast(data.id ? 'Dispatch updated' : 'Dispatch saved');
+        await refreshRegister('dispatch');
+      }catch(error){ toast(error.message, true); }finally{
+        form.dataset.submitting = '0';
+        if(submitBtn) submitBtn.disabled = false;
+        setLoading(false);
+      }
+    },
+    async saveInward(event){
+      event.preventDefault();
+      const form = event.target;
+      if(form.dataset.submitting === '1') return;
+      const marking = form.markingNeeded.value;
+      const markedTo = marking === 'Yes' ? [...document.querySelectorAll('input[name="markedTo"]:checked')].map(cb => cb.value) : [];
+      if(marking === 'Yes' && !markedTo.length){ toast('Select at least one employee.', true); return; }
+      const data = {
+        id:form.id.value,
+        date:form.date.value,
+        dispatchNo:form.dispatchNo.value.trim(),
+        department:form.department.value,
+        from:form.from.value.trim(),
+        project:form.project.value,
+        subject:form.subject.value.trim(),
+        markingNeeded:marking,
+        markedTo:JSON.stringify(markedTo)
+      };
+      const submitBtn = document.querySelector('button[form="inwardForm"]');
+      form.dataset.submitting = '1';
+      if(submitBtn) submitBtn.disabled = true;
+      try{
+        setLoading(true);
+        const row = data.id ? await server('updateRecord', 'inward', data) : await server('addRecord', 'inward', data);
+        const uploaded = await uploadPending(row.id, 'inward', data.date);
+        if(uploaded.length){
+          const key = 'inward|' + String(row.id);
+          state.documentCounts[key] = Number(state.documentCounts[key] || 0) + uploaded.length;
+        }
+        App.closeModal();
+        toast(data.id ? 'Inward updated' : 'Inward saved');
+        await refreshRegister('inward');
+      }catch(error){ toast(error.message, true); }finally{
+        form.dataset.submitting = '0';
+        if(submitBtn) submitBtn.disabled = false;
+        setLoading(false);
+      }
+    },
+    async saveStaff(event){
+      event.preventDefault();
+      const form = event.target;
+      if(form.dataset.submitting === '1') return;
+      const data = {
+        id:form.id.value,
+        name:form.name.value.trim(),
+        designation:form.designation.value,
+        mobile:form.mobile.value.trim(),
+        project:form.project.value,
+        joiningDate:form.joiningDate.value,
+        remarks:form.remarks.value.trim()
+      };
+      const submitBtn = document.querySelector('button[form="staffForm"]');
+      form.dataset.submitting = '1';
+      if(submitBtn) submitBtn.disabled = true;
+      try{
+        setLoading(true);
+        const row = data.id ? await server('updateRecord', 'staff', data) : await server('addRecord', 'staff', data);
+        App.closeModal();
+        toast(data.id ? 'Staff updated' : 'Staff saved');
+        await refreshRegister('staff');
+      }catch(error){ toast(error.message, true); }finally{
+        form.dataset.submitting = '0';
+        if(submitBtn) submitBtn.disabled = false;
+        setLoading(false);
+      }
+    },
+    async archive(id,type){
+      if(!confirm('Archive this record?')) return;
+      try{
+        setLoading(true);
+        await server('archiveRecord', type, id);
+        toast('Record archived');
+        await refreshRegister(type);
+      }catch(error){ toast(error.message, true); }finally{ setLoading(false); }
+    },
+    async view(id,type){
+      if(type === 'orders'){
+        const order = (state.orders || []).find(row => String(row.id) === String(id));
+        if(!order) return;
+        const fields = [
+          ['Order ID', order.id],
+          ['Date', fmtDate(order.date)],
+          ['Reference No.', order.referenceNo],
+          ['Project', order.project],
+          ['Subject', order.subject],
+          ['Legacy Party', order.legacyParty],
+          ['Legacy Remarks', order.legacyRemarks],
+          ['Legacy ID', order.legacyId],
+          ['Status', order.status || 'Active'],
+          ['Migrated / Created At', fmtDateTime(order.createdAt)]
+        ];
+        const body = `
+          <div class="form-grid">
+            ${fields.map(([label,value]) => `
+              <div>
+                <label>${esc(label)}</label>
+                <div style="min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;">${esc(value || '—')}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        modal('Order Details', body, `<button class="btn" onclick="App.closeModal()">Close</button>`);
+        return;
+      }
+
+      const arr = type === 'dispatch' ? state.dispatch : state.inward;
+      const x = arr.find(row => String(row.id) === String(id));
+      if(!x) return;
+      try{
+        setLoading(true);
+        const docs = await server('getDocuments', id, type);
+        let fields = type === 'dispatch' ? [
+          ['Date', fmtDate(x.date)],
+          ['Dispatch No.', (x.dispatchFrom || '') + (x.dispatchTo ? '-' + x.dispatchTo : '')],
+          ['Department', formatDepartments(x.department)],
+          ['Project', x.project],
+          ['Subject', x.subject]
+        ] : [
+          ['Date', fmtDate(x.date)],
+          ['Dispatch No.', x.dispatchNo],
+          ['Department', x.department],
+          ['From', x.from],
+          ['Project', x.project],
+          ['Subject', x.subject],
+          ['Marking Needed', x.markingNeeded]
+        ];
+        if(type === 'inward' && x.markingNeeded === 'Yes'){
+          let ids = [];
+          try{ ids = JSON.parse(x.markedTo || '[]'); }catch(error){ ids = []; }
+          fields.push(['Marked To', state.staff.filter(s => ids.includes(s.id)).map(s => s.name).join(', ') || '—']);
+        }
+
+        const docsHtml = docs.length ? docs.map(doc => {
+          const isPdf = (doc.mimeType || '').toLowerCase().includes('pdf') || (doc.fileName || '').toLowerCase().endsWith('.pdf');
+          return `
+            <div class="file-row" style="flex-wrap:wrap;gap:8px;">
+              <span class="file-name" style="flex:1;min-width:200px;">
+                <strong>${esc(doc.fileName)}</strong>
+                <small style="display:block;color:var(--muted);margin-top:3px;">${fileSize(doc.size)} · ${esc(doc.mimeType || 'file')}</small>
+              </span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${isPdf ? `<button class="btn small primary" data-file-id="${esc(doc.fileId)}" data-file-name="${esc(doc.fileName)}" onclick="App.previewPdf(this.dataset.fileId,this.dataset.fileName)">Preview</button>` : ''}
+                <a class="btn small" target="_blank" href="${esc(doc.driveUrl)}" style="text-decoration:none;">Open</a>
+                <a class="btn small" target="_blank" href="https://drive.google.com/uc?export=download&id=${esc(doc.fileId)}" style="text-decoration:none;">Download</a>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="color:var(--muted);">No files uploaded.</div>`;
+
+        const body = `
+          <div class="form-grid">
+            ${fields.map(([label,value]) => `
+              <div>
+                <label>${esc(label)}</label>
+                <div style="min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;">${esc(value || '—')}</div>
+              </div>
+            `).join('')}
+            <div class="full">
+              <label>Documents</label>
+              <div class="file-list">${docsHtml}</div>
+            </div>
+          </div>
+        `;
+        modal(type === 'dispatch' ? 'Dispatch Details' : 'Inward Details', body, `<button class="btn" onclick="App.closeModal()">Close</button>`);
+      }catch(error){ toast(error.message, true); }finally{ setLoading(false); }
+    },
+    previewPdf(fileId, fileName){
+      const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+      const old = $('#previewModal');
+      if(old) old.remove();
+
+      document.body.insertAdjacentHTML('beforeend', `
+        <div class="modal modal-preview" id="previewModal" style="padding:0;" role="dialog" aria-modal="true" aria-label="Preview: ${esc(fileName)}">
+          <div class="modal-card" style="width:min(1200px,calc(100vw - 40px));max-height:calc(100vh - 40px);border-radius:16px;">
+            <div class="modal-head">
+              <h3 style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px;">${ICONS.fileText}<span style="overflow:hidden;text-overflow:ellipsis;">${esc(fileName)}</span></h3>
+              <div style="display:flex;gap:8px;">
+                <a class="btn small" target="_blank" href="https://drive.google.com/file/d/${esc(fileId)}/view" style="text-decoration:none;">Open in Drive</a>
+                <button class="icon-btn" onclick="App.closePreview()" aria-label="Close">${ICONS.close}</button>
+              </div>
+            </div>
+            <div style="flex:1;min-height:0;padding:0;background:var(--surface-alt);">
+              <iframe src="${previewUrl}" style="width:100%;height:100%;min-height:70vh;border:0;" allow="autoplay"></iframe>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" onclick="App.closePreview()">Close Preview</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const previewElement = $('#previewModal');
+      if(previewElement){
+        previewElement.addEventListener('click', event => {
+          if(event.target === previewElement) App.closePreview();
+        });
+      }
+    },
+    addSetting(key){
+      const element = $('#add-' + key);
+      const value = element.value.trim();
+      if(!value) return;
+      if(!state.settings[key].includes(value)){ state.settings[key].push(value); settingsChanged(); }
+      element.value = '';
+      render();
+    },
+    removeSetting(key,index){
+      state.settings[key].splice(index,1);
+      settingsChanged();
+      render();
+    },
+    async saveSettings(){
+      try{
+        setLoading(true);
+        await server('saveSettings', state.settings);
+        state.settingsDirty = false;
+        state.audit = await server('listAuditLogs', '') || [];
+        render();
+        toast('Settings saved');
+      }catch(error){ toast(error.message, true); }finally{ setLoading(false); }
+    }
+  };
+
+  window.addEventListener('beforeunload', event=>{
+    if(state.settingsDirty){ event.preventDefault(); event.returnValue=''; }
+  });
+
+  window.addEventListener('resize', () => {
+    if(['dispatch', 'inward', 'orders', 'staff', 'audit'].includes(state.page) && !isTableLoading(state.page)){
+      applyLiveFilter();
+    }
+  });
+
+  async function refreshRegister(type){
+    state.loadingRegisters[type] = true;
+    if(state.page === type) render();
+    try{
+      const [records, audit] = await Promise.all([
+        server('listRecords', type, ''),
+        server('listAuditLogs', '')
+      ]);
+      state[type] = records || [];
+      state.audit = audit || [];
+    }finally{
+      state.loadingRegisters[type] = false;
+      render();
+    }
+  }
+
+  async function uploadPending(recordId,type,date){
+    const files=state.selectedFiles||[];
+    if(!files.length) return [];
+    const MAX_SIZE=20*1024*1024;
+    const uploaded=[];
+    for(const file of files){
+      if(file.size>MAX_SIZE) throw new Error(`"${file.name}" is larger than 20 MB.`);
+      const base64=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const result=String(reader.result||'');
+          resolve(result.includes(',')?result.split(',')[1]:result);
+        };
+        reader.onerror=()=>reject(new Error('Could not read '+file.name));
+        reader.readAsDataURL(file);
+      });
+      uploaded.push(await server('uploadDocument',recordId,type,date,file.name,base64,file.type||'application/octet-stream'));
+    }
+    return uploaded;
+  }
+
+  function updateClock(){
+    const element = $('#liveClock');
+    if(!element) return;
+    const now = new Date();
+    element.textContent = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+
+  setInterval(updateClock, 1000);
+
+  document.addEventListener('keydown', event => {
+    if(event.key === 'Escape'){
+      if($('#previewModal')) App.closePreview();
+      else if($('#modal')) App.closeModal();
+      else closeMobileMenu();
+    }
+  });
+
+  window.addEventListener('load', () => {
+    updateThemeButton();
+    App.init();
+    updateClock();
+  });
+
+})();
+</script>
+
+</body>
+</html>

@@ -1234,10 +1234,57 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
   width:100%;
   min-height:calc(100dvh - 64px);
 }
+.auth-gate{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:var(--bg);
+}
+.auth-gate.hidden{ display:none; }
+.auth-card{
+  width:min(380px, 100%);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:var(--shadow-card);
+}
+.auth-card h2{ margin:0 0 6px; font-size:18px; color:var(--text); }
+.auth-card p{ margin:0 0 16px; font-size:13px; color:var(--muted); }
+.auth-card input{
+  width:100%;
+  margin-bottom:12px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:14px;
+}
+.auth-error{
+  min-height:18px;
+  margin:0 0 10px;
+  font-size:12.5px;
+  color:#b42318;
+}
 .radial-process-svg{ width:100%; max-width:280px; height:auto; display:block; margin:0 auto 4px; }
   </style>
 </head>
 <body>
+
+<div id="authGate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form id="authForm" class="auth-card">
+    <h2 id="authTitle">ProgOffice Access</h2>
+    <p>Enter your access password to continue.</p>
+    <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="Password" required>
+    <div id="authError" class="auth-error"></div>
+    <button id="authSubmitBtn" type="submit" class="btn primary" style="width:100%">Unlock</button>
+  </form>
+</div>
 
 <div id="loading" class="loading hidden">
   <div class="loading-box" role="status" aria-live="polite">
@@ -1442,7 +1489,12 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
       fetch(GAS_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ apiCall: true, fn, args })
+        body: JSON.stringify({
+          apiCall: true,
+          fn,
+          args,
+          authToken: sessionStorage.getItem('progoffice_auth') || ''
+        })
       })
         .then(res => res.json())
         .then(data => {
@@ -1450,7 +1502,12 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
           settled = true;
           clearTimeout(timer);
           if(data && data.ok) resolve(data.result);
-          else reject(new Error(data?.error || 'Server error'));
+          else {
+            if(data && data.error === 'Unauthorized'){
+              sessionStorage.removeItem('progoffice_auth');
+            }
+            reject(new Error(data?.error || 'Server error'));
+          }
         })
         .catch(error => {
           if(settled) return;
@@ -1716,7 +1773,7 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
       .replace(/\bhtml\s*,\s*body\b/g, '.eletter-body')
       .replace(/(^|[},;\s])body(?=\s*[,{])/g, '$1.eletter-body');
 
-    const bodyMatch = ELETTER_SRCDOC.match(/<body>([\s\S]*)<\/body>/i);
+    const bodyMatch = ELETTER_SRCDOC.match(/<body\b[^>]*>([\s\S]*)<\/body>/i);
     let bodyHtml = bodyMatch ? bodyMatch[1].replace(/<script>[\s\S]*?<\/script>/gi, '') : '';
 
     const handlerFns = [
@@ -3309,9 +3366,49 @@ input[type=checkbox], input[type=radio]{ accent-color:var(--primary); }
     }
   });
 
-  window.addEventListener('load', () => {
+  async function ensureWebAuth(){
+    if(window.google && window.google.script && window.google.script.run) return true;
+    const gate = $('#authGate');
+    const form = $('#authForm');
+    const input = $('#authPasswordInput');
+    const errEl = $('#authError');
+    const btn = $('#authSubmitBtn');
+    const saved = sessionStorage.getItem('progoffice_auth');
+    if(saved){
+      try{
+        await server('verifyAuth');
+        return true;
+      }catch(_){
+        sessionStorage.removeItem('progoffice_auth');
+      }
+    }
+    return new Promise(resolve => {
+      gate.classList.remove('hidden');
+      input.focus();
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        errEl.textContent = '';
+        btn.disabled = true;
+        sessionStorage.setItem('progoffice_auth', input.value);
+        try{
+          await server('verifyAuth');
+          gate.classList.add('hidden');
+          input.value = '';
+          resolve(true);
+        }catch(err){
+          sessionStorage.removeItem('progoffice_auth');
+          errEl.textContent = err && err.message === 'Unauthorized' ? 'Incorrect password.' : (err?.message || 'Verification failed.');
+        }finally{
+          btn.disabled = false;
+        }
+      };
+    });
+  }
+
+  window.addEventListener('load', async () => {
     updateThemeButton();
-      syncELetterTheme();
+    syncELetterTheme();
+    await ensureWebAuth();
     App.init();
     updateClock();
   });
